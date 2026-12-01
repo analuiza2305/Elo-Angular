@@ -31,7 +31,12 @@ export interface Env {
   LIMITE_VISITANTE?: string;
   LIMITE_VOZ_DIARIO?: string;
   LIMITE_VOZ_VISITANTE?: string;
-  GEMINI_API_KEY: string;   // segredo: npx wrangler secret put GEMINI_API_KEY
+  /** Chave das RESPOSTAS em texto. Segredo: npx wrangler secret put GEMINI_API_KEY */
+  GEMINI_API_KEY: string;
+  /** Chave só da VOZ (opcional). Segredo: npx wrangler secret put GEMINI_API_KEY_VOZ
+   *  Se não existir, a voz usa a GEMINI_API_KEY. Com duas chaves (duas contas do Google),
+   *  cada uma tem a sua própria cota grátis: uma cuida do texto e a outra da voz. */
+  GEMINI_API_KEY_VOZ?: string;
 }
 
 /** 'mae' é o nome antigo de quem pergunta; continua aceito para não quebrar conversas salvas. */
@@ -204,7 +209,8 @@ async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionCo
   const corpo: any = await request.json().catch(() => ({}));
   const texto = limparParaVoz(String(corpo?.texto || '')).slice(0, MAX_CARACTERES_VOZ);
   if (!texto) throw new ErroApi(400, 'invalid-argument', 'Mande um texto.');
-  if (!env.GEMINI_API_KEY) throw new ErroApi(503, 'indisponivel', 'Chave do Gemini não configurada.');
+  const chaveVoz = env.GEMINI_API_KEY_VOZ || env.GEMINI_API_KEY;
+  if (!chaveVoz) throw new ErroApi(503, 'indisponivel', 'Chave do Gemini não configurada.');
 
   const voz = env.GEMINI_VOZ || 'Leda';
 
@@ -223,7 +229,7 @@ async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionCo
     for (const formato of ['novo', 'antigo'] as const) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chaveVoz },
         body: JSON.stringify(pedidoDeVoz(formato, texto, voz)),
       });
       if (r.status === 429) {

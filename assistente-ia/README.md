@@ -92,3 +92,19 @@ Resposta                       ──► POST /voz   ──► Gemini TTS      �
   No Firefox o botão do microfone não aparece.
 
 Depois de mudar qualquer coisa aqui: `npm run deploy`.
+
+## Duas chaves: uma para o texto, outra para a voz
+
+Cada chave do Gemini (de contas Google diferentes) tem a própria cota grátis. Assim dá para dividir:
+
+| Segredo | Usado para |
+|---|---|
+| `GEMINI_API_KEY` | respostas em texto |
+| `GEMINI_API_KEY_VOZ` | voz da Elô (se não existir, a voz usa a `GEMINI_API_KEY`) |
+
+```powershell
+npx wrangler secret put GEMINI_API_KEY       # cola a chave do texto
+npx wrangler secret put GEMINI_API_KEY_VOZ   # cola a chave da voz
+npm run deploy
+```
+Os dois segredos ficam no MESMO Worker (na conta Cloudflare que publica). As chaves nunca vão para o GitHub.
