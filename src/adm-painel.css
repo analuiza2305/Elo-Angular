@@ -1387,3 +1387,42 @@ body app-adm:not(#_a):not(#_b):not(#_c) app-adm-divulgacao .pl-grid { margin-top
 body app-adm:not(#_a):not(#_b):not(#_c) .slv-nota { max-width: none !important; width: 100%; box-sizing: border-box; }
 body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-legenda-icone.slv-pago { background: rgba(246, 196, 107, 0.14); color: #F6C46B; }
 body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-legenda-icone.slv-merito { background: rgba(240, 143, 176, 0.14); color: #F4A3BC; }
+
+/* =========================================================
+   16. SELOS — ilustração em cada cartão e legenda corrigida
+   ========================================================= */
+/* os ícones da legenda ficavam no canto: a regra dos textos pegava o ícone também */
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-legenda-item .slv-legenda-icone { display: grid !important; place-items: center; font-size: 1.05rem !important; line-height: 1; margin: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-legenda-item { align-items: center; }
+
+/* cartão: ilustração em cima, conteúdo embaixo */
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-card { padding: 0 !important; gap: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-card::before { display: none; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-arte {
+  position: relative; height: 170px; margin: 10px 10px 0; border-radius: 22px;
+  background: #F6F0FE center / cover no-repeat;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-destaque { background-image: url('/img/adm/selo-destaque-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-apoiador { background-image: url('/img/adm/selo-apoiador-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-merito { background-image: url('/img/adm/selo-merito-claro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-destaque { background-image: url('/img/adm/selo-destaque-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-apoiador { background-image: url('/img/adm/selo-apoiador-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-arte-merito { background-image: url('/img/adm/selo-merito-escuro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-arte .slv-tipo { position: absolute; top: 12px; left: 12px; }
+
+/* conteúdo com respiro e alinhado */
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-card > :not(.slv-arte) { margin-left: 24px; margin-right: 24px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-card h3 { margin-top: 20px !important; margin-bottom: 8px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-perfis { margin-bottom: 12px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-desc { margin-bottom: 14px !important; min-height: 3.1em; }
+/* a lista não estica mais: os números e o botão é que vão para o fim do cartão */
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-lista { flex: none !important; padding: 0 !important; background: transparent !important; border: none !important; gap: 10px !important; margin-bottom: 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-lista li { align-items: center !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-lista i {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-top: 0 !important; border-radius: 50%;
+  background: #E4F6EE; font-size: 0.65rem !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-lista i { background: rgba(63, 178, 127, 0.16); color: #8EDDBF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-numeros { margin-top: auto; margin-bottom: 14px; padding-top: 16px; border-top: 1px dashed var(--adm-borda); }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-numeros div { flex-direction: row !important; align-items: baseline !important; gap: 8px; padding: 12px 14px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .slv-btn { margin-bottom: 24px; }

@@ -94,10 +94,9 @@
     <div class="slv-grade">
       @for (s of pagos; track s.tipo) {
         <article class="slv-card slv-pago">
-          <header class="slv-topo">
-            <span class="slv-medalha"><i class="fa-solid" [ngClass]="s.icone"></i></span>
+          <div class="slv-arte" [ngClass]="'slv-arte-' + s.tipo" aria-hidden="true">
             <span class="slv-tipo"><i class="fa-solid fa-crown"></i> Pago</span>
-          </header>
+          </div>
           <h3>{{ s.nome }}</h3>
           <div class="slv-perfis">
             @for (perf of s.perfis; track perf) { <span>{{ perfisTexto([perf], '') }}</span> }
@@ -119,10 +118,9 @@
       }
       @for (s of merito; track s.tipo) {
         <article class="slv-card slv-merito">
-          <header class="slv-topo">
-            <span class="slv-medalha"><i class="fa-solid" [ngClass]="s.icone"></i></span>
+          <div class="slv-arte slv-arte-merito" aria-hidden="true">
             <span class="slv-tipo"><i class="fa-solid fa-medal"></i> Por mérito</span>
-          </header>
+          </div>
           <h3>{{ s.nome }}</h3>
           <div class="slv-perfis">
             @for (perf of s.perfis; track perf) { <span>{{ perfisTexto([perf], '') }}</span> }
