@@ -44,19 +44,21 @@
 </div>
 
 <!-- ABAS -->
-<div class="pl-abas" role="tablist">
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'geral'" [attr.aria-selected]="aba() === 'geral'" (click)="mudarAba('geral')">
-    <i class="fa-solid fa-table-cells-large"></i> Visão geral
-  </button>
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'destaque'" [attr.aria-selected]="aba() === 'destaque'" (click)="mudarAba('destaque')">
-    <i class="fa-solid fa-star"></i> Destaque
-  </button>
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'apoiador'" [attr.aria-selected]="aba() === 'apoiador'" (click)="mudarAba('apoiador')">
-    <i class="fa-solid fa-handshake-angle"></i> Apoiador
-  </button>
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'merito'" [attr.aria-selected]="aba() === 'merito'" (click)="mudarAba('merito')">
-    <i class="fa-solid fa-heart"></i> Mérito
-  </button>
+<div class="pl-barra-nav">
+  <div class="pl-abas" role="tablist">
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'geral'" [attr.aria-selected]="aba() === 'geral'" (click)="mudarAba('geral')">
+      <i class="fa-solid fa-table-cells-large"></i> Visão geral
+    </button>
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'destaque'" [attr.aria-selected]="aba() === 'destaque'" (click)="mudarAba('destaque')">
+      <i class="fa-solid fa-star"></i> Destaque
+    </button>
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'apoiador'" [attr.aria-selected]="aba() === 'apoiador'" (click)="mudarAba('apoiador')">
+      <i class="fa-solid fa-handshake-angle"></i> Apoiador
+    </button>
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'merito'" [attr.aria-selected]="aba() === 'merito'" (click)="mudarAba('merito')">
+      <i class="fa-solid fa-heart"></i> Mérito
+    </button>
+  </div>
 </div>
 
 @if (carregando()) {

@@ -1278,3 +1278,34 @@ body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-pequeno :is(.pl-form, > p, .pl
   body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes { padding: 14px 20px 20px !important; }
   body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes .pl-btn { flex: 1; }
 }
+
+/* =========================================================
+   14. BARRA ÚNICA DE NAVEGAÇÃO (Planos, Divulgação, Selos):
+       abas + opções juntas num só cartão
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  width: 100%; box-sizing: border-box; margin: 6px 0 26px; padding: 8px;
+  border-radius: 999px; background: var(--adm-card); border: 1px solid var(--adm-borda); box-shadow: var(--adm-sombra);
+}
+/* dentro da barra as abas perdem o "cartão" próprio */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-abas { margin: 0 !important; gap: 4px !important; width: auto !important; flex-wrap: nowrap; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-aba {
+  min-height: 44px; border: none !important; box-shadow: none !important; background: transparent !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-aba:hover:not(.ativa) { background: var(--adm-lilas) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-aba.ativa { background: var(--adm-roxo-grad) !important; box-shadow: 0 8px 18px rgba(91, 61, 153, 0.22) !important; }
+/* tracinho entre as abas e as opções */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-divisor { display: none; }
+/* opções ficam à direita, num trilho lilás menor */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-opcoes { margin: 0 0 0 auto !important; padding: 4px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-opcao { min-height: 36px; padding: 0 16px !important; font-size: 0.88rem !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-opcao i { color: inherit !important; margin-right: 4px; }
+/* espaço para os ícones que saem do topo dos cartões de plano */
+body app-adm:not(#_a):not(#_b):not(#_c) app-adm-planos .pl-grid { margin-top: 64px !important; }
+@media (max-width: 860px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav { border-radius: 26px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-divisor { display: none; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-opcoes { margin: 0 !important; width: 100% !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-barra-nav .pl-opcao { flex: 1 !important; justify-content: center; }
+}
