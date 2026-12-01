@@ -22,7 +22,22 @@ GEMINI_MODELO_VOZ = "gemini-3.8-flash-tts"
 # Voz do Gemini. "Zephyr" é a voz mais brilhante/aguda. Outras para testar: "Leda" (jovem),
 # "Autonoe" (brilhante), "Laomedeia" (animada), "Aoede" (leve). Troque e rode npm run deploy.
 GEMINI_VOZ = "Zephyr"
-# Quantas respostas por dia saem com a voz do Gemini (depois disso, o site usa a voz do navegador)
+# ---- Voz principal: Cartesia (voz de personagem) ----
+# Escolha a voz em https://play.cartesia.ai (Voices), copie o ID e cole aqui.
+# Enquanto estiver vazio, a Elô usa a voz do Gemini. A chave vai como segredo:
+#   npx wrangler secret put CARTESIA_API_KEY
+CARTESIA_VOZ_ID = "8a6d0b8e-8cd8-4952-a41e-b7af18662135"
+CARTESIA_MODELO = "sonic-3.6"
+CARTESIA_VERSAO = "2026-08-14"
+# Velocidade da fala (0.6 a 1.5). Vazio = normal.
+CARTESIA_VELOCIDADE = "0.9"
+# Emoção (opcional, ex.: "happy", "content", "calm"). Vazio = a da própria voz.
+CARTESIA_EMOCAO = "happy"
+# Quanto o site afina cada voz tocando um tiquinho mais rápido (1 = sem mudar; 1.15 = mais fininha)
+AGUDEZA_CARTESIA = "1.1"
+AGUDEZA_GEMINI = "1.15"
+
+# Quantas respostas por dia saem com voz especial, Cartesia ou Gemini (depois disso, a voz do navegador)
 LIMITE_VOZ_DIARIO = "25"
 LIMITE_VOZ_VISITANTE = "5"
 

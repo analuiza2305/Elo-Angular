@@ -108,3 +108,20 @@ npx wrangler secret put GEMINI_API_KEY_VOZ   # cola a chave da voz
 npm run deploy
 ```
 Os dois segredos ficam no MESMO Worker (na conta Cloudflare que publica). As chaves nunca vão para o GitHub.
+
+## Voz de personagem (Cartesia)
+
+Ordem da voz da Elô: **Cartesia** (principal) → **Gemini TTS** (reserva) → **voz do navegador**.
+
+1. Crie a conta grátis em https://play.cartesia.ai (sem cartão).
+2. Em **API Keys**, crie uma chave e guarde no Worker (não cole em arquivo nenhum):
+   ```powershell
+   npx wrangler secret put CARTESIA_API_KEY
+   ```
+3. Em **Voices**, filtre por português e escolha uma voz bem fininha. Copie o ID e cole em
+   `CARTESIA_VOZ_ID` no `wrangler.toml`.
+4. `npm run deploy`
+
+Ajustes no `wrangler.toml`: `CARTESIA_VELOCIDADE` (0.6 a 1.5), `CARTESIA_EMOCAO` ("happy", "content"…)
+e `AGUDEZA_CARTESIA` (o site toca o áudio um pouco mais rápido sem manter o tom: 1.1 = mais fininha,
+1.2 = bem fininha). Velocidade 0.9 com agudeza 1.1 deixa a voz mais aguda no ritmo normal.

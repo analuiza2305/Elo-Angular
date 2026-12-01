@@ -38,6 +38,18 @@ export interface Env {
    *  Se não existir, a voz usa a GEMINI_API_KEY. Com duas chaves (duas contas do Google),
    *  cada uma tem a sua própria cota grátis: uma cuida do texto e a outra da voz. */
   GEMINI_API_KEY_VOZ?: string;
+
+  /** Cartesia (voz principal, de personagem). Segredo: npx wrangler secret put CARTESIA_API_KEY */
+  CARTESIA_API_KEY?: string;
+  /** ID da voz escolhida no site da Cartesia (wrangler.toml). Sem ele, usa só o Gemini. */
+  CARTESIA_VOZ_ID?: string;
+  CARTESIA_MODELO?: string;
+  CARTESIA_VERSAO?: string;
+  CARTESIA_VELOCIDADE?: string;
+  CARTESIA_EMOCAO?: string;
+  /** Quanto o site acelera o áudio para afinar a voz (1 = original). */
+  AGUDEZA_CARTESIA?: string;
+  AGUDEZA_GEMINI?: string;
 }
 
 /** 'mae' é o nome antigo de quem pergunta; continua aceito para não quebrar conversas salvas. */
@@ -103,10 +115,16 @@ export default {
       const quem = await identificar(request, env);
 
       if (caminho === '/voz') {
-        const audio = await gerarVoz(request, env, quem, ctx);
-        return new Response(audio, {
+        const { wav, provedor } = await gerarVoz(request, env, quem, ctx);
+        // O site deixa a voz mais aguda tocando um pouco mais rápido; cada voz tem o seu ajuste
+        const agudeza = provedor === 'cartesia' ? env.AGUDEZA_CARTESIA || '1' : env.AGUDEZA_GEMINI || '1.15';
+        return new Response(wav, {
           status: 200,
-          headers: { ...cors, 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400' },
+          headers: {
+            ...cors, 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400',
+            'X-Elo-Voz': provedor, 'X-Elo-Agudeza': agudeza,
+            'Access-Control-Expose-Headers': 'X-Elo-Voz, X-Elo-Agudeza',
+          },
         });
       }
       return responder(200, await responderPergunta(request, env, quem));
@@ -219,31 +237,96 @@ async function responderPergunta(request: Request, env: Env, quem: Quem) {
  */
 const MODELOS_VOZ_RESERVA = ['gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 
-async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionContext): Promise<ArrayBuffer> {
+interface VozGerada { wav: ArrayBuffer; provedor: 'cartesia' | 'gemini'; }
+
+/**
+ * Gera a voz da Elô.
+ * 1. Cartesia (se a chave e a voz estiverem configuradas): voz de personagem, bem fofinha.
+ * 2. Gemini TTS: reserva, se a Cartesia falhar ou acabar a cota.
+ * 3. Se os dois falharem, o site usa a voz do navegador.
+ */
+async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionContext): Promise<VozGerada> {
   const corpo: any = await request.json().catch(() => ({}));
   const texto = limparParaVoz(String(corpo?.texto || '')).slice(0, MAX_CARACTERES_VOZ);
   if (!texto) throw new ErroApi(400, 'invalid-argument', 'Mande um texto.');
-  const chaveVoz = env.GEMINI_API_KEY_VOZ || env.GEMINI_API_KEY;
-  if (!chaveVoz) throw new ErroApi(503, 'indisponivel', 'Chave do Gemini não configurada.');
 
-  const voz = env.GEMINI_VOZ || 'Zephyr';
+  const usaCartesia = !!(env.CARTESIA_API_KEY && env.CARTESIA_VOZ_ID);
+  const chaveGemini = env.GEMINI_API_KEY_VOZ || env.GEMINI_API_KEY;
+  if (!usaCartesia && !chaveGemini) throw new ErroApi(503, 'indisponivel', 'Nenhuma voz configurada.');
 
   // Mesma frase de novo (boas-vindas, respostas frequentes)? Usa o áudio guardado e não gasta cota.
   const cache = (caches as any).default as Cache | undefined;
-  const chaveCache = new Request(`https://cache.elo-voz/${voz}/${await resumo(texto + ESTILO_DA_VOZ)}`);
+  const assinatura = usaCartesia
+    ? `cartesia/${env.CARTESIA_VOZ_ID}/${env.CARTESIA_MODELO || ''}/${env.CARTESIA_VELOCIDADE || ''}/${env.CARTESIA_EMOCAO || ''}`
+    : `gemini/${env.GEMINI_VOZ || 'Zephyr'}`;
+  const chaveCache = new Request(`https://cache.elo-voz/${await resumo(assinatura + texto + ESTILO_DA_VOZ)}`);
   const guardado = await cache?.match(chaveCache).catch(() => undefined);
-  if (guardado) return guardado.arrayBuffer();
+  if (guardado) {
+    return { wav: await guardado.arrayBuffer(), provedor: (guardado.headers.get('X-Elo-Voz') as any) || 'gemini' };
+  }
 
   const limite = quem.logado ? Number(env.LIMITE_VOZ_DIARIO) || 25 : Number(env.LIMITE_VOZ_VISITANTE) || 5;
   const chaveUso = `voz:${quem.chave}`;
   const total = conferirLimite(chaveUso, limite, 'A voz especial da Elô descansou por hoje.');
 
+  let gerada: VozGerada | null = null;
+  if (usaCartesia) {
+    const wav = await vozDaCartesia(texto, env).catch((e) => { console.warn('Cartesia:', e?.message || e); return null; });
+    if (wav) gerada = { wav, provedor: 'cartesia' };
+  }
+  if (!gerada && chaveGemini) {
+    const wav = await vozDoGemini(texto, env, chaveGemini);
+    gerada = { wav, provedor: 'gemini' };
+  }
+  if (!gerada) throw new ErroApi(503, 'indisponivel', 'Voz indisponível agora.');
+
+  contar(chaveUso, total);
+  // Só guarda a voz principal (a de reserva não fica guardada, para voltar à Cartesia quando ela voltar)
+  if (cache && (gerada.provedor === 'cartesia' || !usaCartesia)) {
+    ctx.waitUntil(cache.put(chaveCache, new Response(gerada.wav.slice(0), {
+      headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=2592000', 'X-Elo-Voz': gerada.provedor },
+    })).catch(() => {}));
+  }
+  return gerada;
+}
+
+/** Cartesia (Sonic): https://docs.cartesia.ai/api-reference/tts/bytes */
+async function vozDaCartesia(texto: string, env: Env): Promise<ArrayBuffer> {
+  const config: Record<string, unknown> = {};
+  const velocidade = Number(env.CARTESIA_VELOCIDADE);
+  if (velocidade >= 0.6 && velocidade <= 1.5) config.speed = velocidade;
+  if (env.CARTESIA_EMOCAO) config.emotion = env.CARTESIA_EMOCAO;
+
+  const r = await fetch('https://api.cartesia.ai/tts/bytes', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.CARTESIA_API_KEY}`,
+      'Cartesia-Version': env.CARTESIA_VERSAO || '2026-08-14',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model_id: env.CARTESIA_MODELO || 'sonic-3.6',
+      transcript: texto,
+      voice: { id: env.CARTESIA_VOZ_ID },
+      output_format: { container: 'wav', encoding: 'pcm_s16le', sample_rate: 24000 },
+      language: 'pt',
+      ...(Object.keys(config).length ? { generation_config: config } : {}),
+    }),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  const audio = await r.arrayBuffer();
+  if (audio.byteLength < 100) throw new Error('áudio vazio');
+  return audio;
+}
+
+async function vozDoGemini(texto: string, env: Env, chave: string): Promise<ArrayBuffer> {
+  const voz = env.GEMINI_VOZ || 'Zephyr';
   const modelos = [env.GEMINI_MODELO_VOZ, ...MODELOS_VOZ_RESERVA].filter((m, i, l): m is string => !!m && l.indexOf(m) === i);
   for (const modelo of modelos) {
     for (const formato of ['novo', 'antigo'] as const) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chaveVoz },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
         body: JSON.stringify(pedidoDeVoz(formato, texto, voz)),
       });
       if (r.status === 429) {
@@ -260,15 +343,7 @@ async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionCo
       const parte = (dados?.candidates?.[0]?.content?.parts || []).find((p: any) => p?.inlineData?.data || p?.inline_data?.data);
       const inline = parte?.inlineData || parte?.inline_data;
       if (!inline?.data) continue;
-
-      const wav = paraWav(base64ParaBytes(inline.data), String(inline.mimeType || inline.mime_type || ''));
-      contar(chaveUso, total);
-      if (cache) {
-        ctx.waitUntil(cache.put(chaveCache, new Response(wav.slice(0), {
-          headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=2592000' },
-        })).catch(() => {}));
-      }
-      return wav;
+      return paraWav(base64ParaBytes(inline.data), String(inline.mimeType || inline.mime_type || ''));
     }
   }
   throw new ErroApi(503, 'indisponivel', 'Voz indisponível agora.');

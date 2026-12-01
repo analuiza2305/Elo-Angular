@@ -2,7 +2,7 @@
  * A voz da Elô: falar (texto → voz) e ouvir (microfone → texto).
  *
  * FALAR
- * 1. Pede ao nosso Worker (/voz) a voz fofinha do Gemini (TTS). Fica guardada na memória: repetir a
+ * 1. Pede ao nosso Worker (/voz) a voz fofinha: Cartesia (voz de personagem) ou, de reserva, Gemini TTS. Fica guardada na memória: repetir a
  *    mesma frase não gasta cota.
  * 2. Se o Worker não responder a tempo, não tiver mais cota ou não existir, usa a voz do próprio
  *    navegador (speechSynthesis), num tom mais agudo e doce. Depois de uma falha, a sessão inteira
@@ -18,6 +18,9 @@ import { URL_ASSISTENTE, cabecalhoDeLogin } from './assistente-ia';
 
 export type EstadoVoz = 'parada' | 'preparando' | 'falando';
 
+/** Áudio da voz especial, pronto para tocar. */
+interface VozPronta { url: string; agudeza: number; provedor: 'cartesia' | 'gemini'; }
+
 /** Erro do microfone com uma frase pronta para mostrar. */
 export class ErroMicrofone extends Error {}
 
@@ -26,9 +29,10 @@ const TEMPO_MAXIMO_GEMINI = 9000;   // ms esperando a voz do Gemini antes de usa
 const MAX_CARACTERES = 700;
 /**
  * Deixa a voz mais aguda e fofinha: toca o áudio um pouquinho mais rápido SEM manter o tom
- * (1.0 = voz original; 1.15 = uns 2 tons acima, jeitinho de desenho). Ajuste aqui se quiser.
+ * (1.0 = voz original; 1.15 = uns 2 tons acima). O Worker diz quanto usar para cada voz
+ * (AGUDEZA_CARTESIA / AGUDEZA_GEMINI no wrangler.toml); este é só o valor se ele não disser.
  */
-const AGUDEZA_GEMINI = 1.15;
+const AGUDEZA_PADRAO = 1.15;
 /** Tom da voz reserva do navegador (0 a 2; 1 = normal). */
 const TOM_NAVEGADOR = 1.75;
 
@@ -43,13 +47,13 @@ export class EloVozService {
   /** O que a pessoa está falando, enquanto fala (aparece no campo de texto). */
   readonly textoParcial = signal('');
   /** Qual voz respondeu por último: a fofinha do Gemini ou a do navegador. */
-  readonly vozUsada = signal<'gemini' | 'navegador' | ''>('');
+  readonly vozUsada = signal<'cartesia' | 'gemini' | 'navegador' | ''>('');
 
   readonly temMicrofone = this.noNavegador && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
   readonly temVoz = this.noNavegador && ('speechSynthesis' in window || typeof Audio !== 'undefined');
 
   private audio?: HTMLAudioElement;
-  private audiosGuardados = new Map<string, string>();   // texto → blob: URL
+  private audiosGuardados = new Map<string, VozPronta>();   // texto → áudio já baixado
   private reconhecimento: any = null;
   private falaAtual = 0;        // cada fala ganha um número; parar() invalida as anteriores
   private terminarFala?: () => void;
@@ -65,19 +69,19 @@ export class EloVozService {
     const minhaFala = ++this.falaAtual;
     this.estado.set('preparando');
 
-    let url = this.audiosGuardados.get(texto);
-    if (!url && !this.semGemini()) {
-      url = await this.buscarVozDoGemini(texto).catch((e) => {
-        console.warn('Elô: a voz do Gemini não respondeu, usando a voz do navegador.', e?.message || e);
+    let pronta = this.audiosGuardados.get(texto);
+    if (!pronta && !this.semGemini()) {
+      pronta = await this.buscarVozEspecial(texto).catch((e) => {
+        console.warn('Elô: a voz especial não respondeu, usando a voz do navegador.', e?.message || e);
         return undefined;
       });
-      if (url) this.audiosGuardados.set(texto, url);
+      if (pronta) this.audiosGuardados.set(texto, pronta);
       else this.marcarSemGemini();
     }
     if (minhaFala !== this.falaAtual) return;   // alguém mandou parar enquanto carregava
 
-    if (url) {
-      const tocou = await this.tocar(url, minhaFala);
+    if (pronta) {
+      const tocou = await this.tocar(pronta, minhaFala);
       if (tocou) return;
     }
     if (minhaFala !== this.falaAtual) return;
@@ -101,7 +105,8 @@ export class EloVozService {
     try { sessionStorage.setItem(CHAVE_SEM_GEMINI, '1'); } catch { /* sem storage */ }
   }
 
-  private async buscarVozDoGemini(texto: string): Promise<string> {
+  /** Voz especial pelo Worker: Cartesia (personagem) ou Gemini, o Worker decide. */
+  private async buscarVozEspecial(texto: string): Promise<VozPronta> {
     const controle = new AbortController();
     const relogio = setTimeout(() => controle.abort(), TEMPO_MAXIMO_GEMINI);
     try {
@@ -112,13 +117,20 @@ export class EloVozService {
         signal: controle.signal,
       });
       if (!resp.ok || !(resp.headers.get('Content-Type') || '').includes('audio')) throw new Error(String(resp.status));
-      return URL.createObjectURL(await resp.blob());
+      const agudeza = Number(resp.headers.get('X-Elo-Agudeza'));
+      const provedor = resp.headers.get('X-Elo-Voz') === 'cartesia' ? 'cartesia' : 'gemini';
+      return {
+        url: URL.createObjectURL(await resp.blob()),
+        agudeza: agudeza >= 0.8 && agudeza <= 1.6 ? agudeza : AGUDEZA_PADRAO,
+        provedor,
+      };
     } finally {
       clearTimeout(relogio);
     }
   }
 
-  private tocar(url: string, minhaFala: number): Promise<boolean> {
+  private tocar(pronta: VozPronta, minhaFala: number): Promise<boolean> {
+    const { url, agudeza, provedor } = pronta;
     return new Promise((resolve) => {
       const audio = this.audio ??= new Audio();
       const fim = (ok: boolean) => {
@@ -135,13 +147,13 @@ export class EloVozService {
       // Mais aguda: acelera sem preservar o tom (todos os navegadores modernos aceitam)
       const a = audio as any;
       a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
-      audio.defaultPlaybackRate = AGUDEZA_GEMINI;
-      audio.playbackRate = AGUDEZA_GEMINI;
+      audio.defaultPlaybackRate = agudeza;
+      audio.playbackRate = agudeza;
       audio.play().then(() => {
         if (minhaFala !== this.falaAtual) { audio.pause(); return; }
         this.estado.set('falando');
-        this.vozUsada.set('gemini');
-        console.info('Elô: falando com a voz do Gemini.');
+        this.vozUsada.set(provedor);
+        console.info(`Elô: falando com a voz ${provedor === 'cartesia' ? 'da Cartesia' : 'do Gemini'} (agudeza ${agudeza}).`);
       }).catch(() => fim(false));   // navegador bloqueou o som (sem toque antes) ou formato estranho
     });
   }
