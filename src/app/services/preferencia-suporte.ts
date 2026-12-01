@@ -1,7 +1,7 @@
 /**
  * Como a mãe prefere receber ajuda para usar o site (reunião 21/11):
  *  - 'manual': guias passo a passo que abrem sozinhos nas telas ("Como funciona");
- *  - 'ia':     assistente virtual (botão "Elo" no canto da tela, components/assistente-ia);
+ *  - 'ia':     prefere a assistente virtual Elô (que agora aparece sempre, para todos);
  *              os guias continuam no botão "Como funciona", mas não abrem sozinhos.
  * Escolhida no cadastro e alterável no perfil. Fica em usuarios/{uid}.preferenciaSuporte
  * e uma cópia no navegador, para os guias saberem sem ler o banco.
@@ -12,7 +12,7 @@ export type PreferenciaSuporte = 'ia' | 'manual';
 
 export const OPCOES_SUPORTE: { valor: PreferenciaSuporte; titulo: string; texto: string; icone: string }[] = [
   { valor: 'manual', titulo: 'Guias passo a passo', texto: 'Explicações curtas aparecem nas telas na primeira vez.', icone: 'fa-solid fa-book-open' },
-  { valor: 'ia', titulo: 'Assistente virtual (IA)', texto: 'Um assistente responde suas dúvidas sobre o site.', icone: 'fa-solid fa-robot' },
+  { valor: 'ia', titulo: 'Assistente virtual (IA)', texto: 'Prefiro perguntar para a Elô (por texto ou voz). Os guias não abrem sozinhos.', icone: 'fa-solid fa-robot' },
 ];
 
 const CHAVE = 'elo_preferencia_suporte';

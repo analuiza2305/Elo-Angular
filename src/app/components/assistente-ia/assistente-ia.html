@@ -1,90 +1,162 @@
 @if (visivel()) {
-  <!-- Botão flutuante (canto esquerdo: o direito é do VLibras) -->
-  <button type="button" class="ai-botao" [class.aberto]="aberto()" (click)="alternar()"
-          [attr.aria-expanded]="aberto()" aria-controls="ai-janela"
-          [attr.aria-label]="aberto() ? 'Fechar a Elô' : 'Abrir a Elô, assistente virtual'">
+  @if (escondida()) {
+    <!-- Escondida: só a carinha espiando na beirada da tela. Um toque e ela volta. -->
+    <button type="button" class="ai-espiando" (click)="mostrar()" aria-label="Mostrar a Elô, assistente virtual" title="Chamar a Elô de volta">
+      <app-elo-coruja [soRosto]="true" [tamanho]="38" expressao="piscadinha" [animada]="false"></app-elo-coruja>
+    </button>
+  } @else {
+    <!-- Botão flutuante (canto esquerdo: o direito é do VLibras) -->
+    <button type="button" class="ai-botao" [class.aberto]="aberto()" [class.compacto]="publico() !== 'mae' && publico() !== 'visitante'"
+            [class.com-voz]="voz.estado() === 'falando' || voz.ouvindo()" (click)="alternar()"
+            [attr.aria-expanded]="aberto()" aria-controls="ai-janela"
+            [attr.aria-label]="aberto() ? 'Fechar a Elô' : 'Abrir a Elô, assistente virtual'">
+      @if (aberto()) {
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      } @else {
+        <span class="ai-botao-avatar"><app-elo-coruja [soRosto]="true" [tamanho]="40" [animada]="false"></app-elo-coruja></span>
+        <span class="ai-botao-texto">{{ textoDoBotao() }}</span>
+      }
+    </button>
+
     @if (aberto()) {
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    } @else {
-      <span class="ai-botao-avatar"><app-elo-coruja [soRosto]="true" [tamanho]="40" [animada]="false"></app-elo-coruja></span>
-      <span class="ai-botao-texto">Dúvidas? Fale com a Elô</span>
-    }
-  </button>
-
-  @if (aberto()) {
-    <section class="ai-janela" id="ai-janela" role="dialog" aria-label="Elô, assistente virtual">
-      <header class="ai-topo">
-        <!-- Clicar na foto da Elô faz ela brincar (pulo, giro ou coraçõezinhos) -->
-        <button type="button" class="ai-avatar" [attr.data-brincadeira]="brincadeira()" (click)="brincar()"
-                aria-label="Foto da Elô (toque para ela brincar)" title="Oi! 💜">
-          <app-elo-coruja [soRosto]="true" [tamanho]="44" [expressao]="expressaoTopo()"></app-elo-coruja>
-          @if (brincadeira() === 'coracoes') {
-            <span class="ai-coracoes" aria-hidden="true"><i>💜</i><i>💗</i><i>💜</i></span>
+      <section class="ai-janela" id="ai-janela" role="dialog" aria-label="Elô, assistente virtual"
+               [class.ouvindo]="voz.ouvindo()" [class.falando]="voz.estado() === 'falando'">
+        <header class="ai-topo">
+          <!-- Clicar na foto da Elô faz ela brincar (pulo, giro ou coraçõezinhos) -->
+          <button type="button" class="ai-avatar" [attr.data-brincadeira]="brincadeira()" (click)="brincar()"
+                  aria-label="Foto da Elô (toque para ela brincar)" title="Oi! 💜">
+            <app-elo-coruja [soRosto]="true" [tamanho]="44" [expressao]="expressaoTopo()"></app-elo-coruja>
+            @if (brincadeira() === 'coracoes') {
+              <span class="ai-coracoes" aria-hidden="true"><i>💜</i><i>💗</i><i>💜</i></span>
+            }
+          </button>
+          <div class="ai-topo-texto">
+            <strong>Elô</strong>
+            <small aria-live="polite">
+              @if (voz.estado() === 'falando') {
+                <span class="ai-ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              } @else {
+                <span class="ai-online" [class.ouvindo]="voz.ouvindo()" aria-hidden="true"></span>
+              }
+              {{ statusVoz() }}
+            </small>
+          </div>
+          @if (voz.temVoz) {
+            <button type="button" class="ai-icone" [class.ligado]="falarSempre()" (click)="alternarFalarSempre()"
+                    [attr.aria-pressed]="falarSempre()"
+                    [title]="falarSempre() ? 'Parar de ler as respostas em voz alta' : 'Ler as respostas em voz alta'"
+                    [attr.aria-label]="falarSempre() ? 'Parar de ler as respostas em voz alta' : 'Ler as respostas em voz alta'">
+              <i [class]="falarSempre() ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'" aria-hidden="true"></i>
+            </button>
           }
-        </button>
-        <div class="ai-topo-texto">
-          <strong>Elô</strong>
-          <small><span class="ai-online" aria-hidden="true"></span> online · sua ajudante no site</small>
-        </div>
-        <button type="button" class="ai-icone" (click)="limparConversa()" title="Começar de novo" aria-label="Começar conversa de novo">
-          <i class="fa-solid fa-rotate-left"></i>
-        </button>
-        <button type="button" class="ai-icone" (click)="fechar()" title="Fechar" aria-label="Fechar assistente">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </header>
+          <button type="button" class="ai-icone" (click)="limparConversa()" title="Começar de novo" aria-label="Começar conversa de novo">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="ai-icone" (click)="esconder()" title="Esconder a Elô (ela fica espiando no cantinho)" aria-label="Esconder a Elô">
+            <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="ai-icone" (click)="fechar()" title="Fechar" aria-label="Fechar assistente">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
 
-      <div class="ai-lista" #lista aria-live="polite">
-        <!-- A Elô inteira no topo da conversa (role para cima para ver).
-             Ela tem easter eggs: toque nos olhos, barriga, asas, cachecol, orelhas, bico e pezinhos;
-             segure para um abraço; 5 toques rápidos = modo noite; 10 = ela fica tontinha. -->
-        <div class="ai-boas-vindas">
-          <app-elo-coruja [expressao]="mensagens().length <= 1 ? 'oi' : 'normal'" [tamanho]="112" [interativa]="true"></app-elo-coruja>
-        </div>
+        <div class="ai-lista" #lista aria-live="polite">
+          <!-- A Elô inteira no topo da conversa (role para cima para ver).
+               Ela tem easter eggs: toque nos olhos, barriga, asas, cachecol, orelhas, bico e pezinhos;
+               segure para um abraço; 5 toques rápidos = modo noite; 10 = ela fica tontinha. -->
+          <div class="ai-boas-vindas">
+            <app-elo-coruja [expressao]="expressaoGrande()" [tamanho]="112" [interativa]="true"></app-elo-coruja>
+          </div>
 
-        @for (m of mensagens(); track $index) {
-          @if (m.autor === 'mae') {
-            <div class="ai-msg mae"><p>{{ m.texto }}</p></div>
-          } @else {
-            <div class="ai-linha">
-              <app-elo-coruja class="ai-msg-avatar" [soRosto]="true" [tamanho]="32" [animada]="false" [expressao]="expressaoDa(m)"></app-elo-coruja>
-              <div class="ai-msg" [class.apoio]="m.origem === 'apoio'">
-                <p>{{ m.texto }}</p>
-                @if (m.link) {
-                  <button type="button" class="ai-link" (click)="irPara(m.link.rota)">
-                    Ir para {{ m.link.rotulo }} <i class="fa-solid fa-arrow-right"></i>
-                  </button>
-                }
-                @if (m.origem === 'faq') { <small class="ai-origem">Resposta das perguntas frequentes</small> }
+          @for (m of mensagens(); track $index; let i = $index) {
+            @if (m.autor === 'usuario') {
+              <div class="ai-msg usuario">
+                <p>@if (m.porVoz) {<i class="fa-solid fa-microphone ai-falado" aria-label="Pergunta falada"></i> }{{ m.texto }}</p>
               </div>
+            } @else {
+              <div class="ai-linha">
+                <app-elo-coruja class="ai-msg-avatar" [soRosto]="true" [tamanho]="32" [animada]="false" [expressao]="expressaoDa(m, i)"></app-elo-coruja>
+                <div class="ai-msg" [class.apoio]="m.origem === 'apoio'" [class.lendo]="lendo() === i">
+                  <p>{{ m.texto }}</p>
+                  <div class="ai-msg-acoes">
+                    @if (m.link) {
+                      <button type="button" class="ai-link" (click)="irPara(m.link.rota)">
+                        Ir para {{ m.link.rotulo }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                      </button>
+                    }
+                    @if (voz.temVoz) {
+                      <button type="button" class="ai-ouvir" (click)="ouvirMensagem(i)"
+                              [attr.aria-label]="lendo() === i ? 'Parar a leitura' : 'Ouvir esta resposta'">
+                        @if (lendo() === i && voz.estado() === 'preparando') {
+                          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Preparando
+                        } @else if (lendo() === i && voz.estado() === 'falando') {
+                          <i class="fa-solid fa-stop" aria-hidden="true"></i> Parar
+                        } @else {
+                          <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ouvir
+                        }
+                      </button>
+                    }
+                  </div>
+                  @if (m.origem === 'faq') { <small class="ai-origem">Resposta das perguntas frequentes</small> }
+                </div>
+              </div>
+            }
+          }
+          @if (pensando()) {
+            <div class="ai-linha">
+              <app-elo-coruja class="ai-msg-avatar" [soRosto]="true" [tamanho]="32" expressao="pensando"></app-elo-coruja>
+              <div class="ai-msg ai-digitando" aria-label="A Elô está pensando"><span></span><span></span><span></span></div>
             </div>
           }
-        }
-        @if (pensando()) {
-          <div class="ai-linha">
-            <app-elo-coruja class="ai-msg-avatar" [soRosto]="true" [tamanho]="32" expressao="pensando"></app-elo-coruja>
-            <div class="ai-msg ai-digitando" aria-label="A Elô está pensando"><span></span><span></span><span></span></div>
-          </div>
-        }
-        @if (mensagens().length <= 1) {
-          <div class="ai-sugestoes">
-            @for (s of sugestoes; track s) {
-              <button type="button" (click)="enviar(s)">{{ s }}</button>
-            }
-          </div>
-        }
-      </div>
+          @if (mensagens().length <= 1) {
+            <div class="ai-sugestoes">
+              @for (s of sugestoes(); track s) {
+                <button type="button" (click)="enviar(s)">{{ s }}</button>
+              }
+            </div>
+          }
+        </div>
 
-      <form class="ai-form" (submit)="$event.preventDefault(); enviar()">
-        <textarea #campo rows="1" maxlength="600" placeholder="Escreva sua dúvida…" aria-label="Sua dúvida"
-                  [value]="texto()" (input)="texto.set($any($event.target).value)" (keydown)="teclou($event)"></textarea>
-        <button type="submit" class="ai-enviar" [disabled]="!texto().trim() || pensando()" aria-label="Enviar">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </form>
-      <p class="ai-aviso">
-        <i class="fa-solid fa-lock"></i> Não escreva CPF, endereço ou senha. A Elô é uma IA e pode errar; ela não substitui a psicóloga nem a advogada.
-      </p>
-    </section>
+        @if (avisoVoz()) {
+          <p class="ai-aviso-voz" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ avisoVoz() }}</p>
+        }
+
+        <!-- Modo conversa: ela ouve, responde falando e volta a ouvir -->
+        @if (voz.temMicrofone) {
+          <div class="ai-conversa" [class.ligado]="modoConversa()">
+            <button type="button" class="ai-conversa-botao" role="switch" [attr.aria-checked]="modoConversa()" (click)="alternarModoConversa()">
+              <span class="ai-chave" aria-hidden="true"><span></span></span>
+              <span class="ai-conversa-texto">
+                <strong>Modo conversa</strong>
+                <small>{{ modoConversa() ? 'Fale quando a bolinha ficar rosa. Toque aqui para desligar.' : 'Converse comigo só por voz, sem digitar.' }}</small>
+              </span>
+              <i class="fa-solid fa-headset" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+
+        <form class="ai-form" (submit)="$event.preventDefault(); enviar()">
+          <textarea #campo rows="1" maxlength="600" aria-label="Sua dúvida"
+                    [placeholder]="voz.ouvindo() ? 'Pode falar, estou ouvindo…' : 'Escreva ou fale…'"
+                    [value]="voz.ouvindo() ? voz.textoParcial() : texto()" [readOnly]="voz.ouvindo()"
+                    (input)="texto.set($any($event.target).value)" (keydown)="teclou($event)"></textarea>
+          @if (voz.temMicrofone) {
+            <button type="button" class="ai-microfone" [class.ouvindo]="voz.ouvindo()" (click)="microfone()"
+                    [disabled]="pensando() || (modoConversa() && !voz.ouvindo())"
+                    [attr.aria-pressed]="voz.ouvindo()"
+                    [attr.aria-label]="voz.ouvindo() ? 'Parar de ouvir' : 'Falar com a Elô pelo microfone'"
+                    [title]="voz.ouvindo() ? 'Parar de ouvir' : 'Falar pelo microfone'">
+              <i [class]="voz.ouvindo() ? 'fa-solid fa-stop' : 'fa-solid fa-microphone'" aria-hidden="true"></i>
+            </button>
+          }
+          <button type="submit" class="ai-enviar" [disabled]="!texto().trim() || pensando() || voz.ouvindo()" aria-label="Enviar">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          </button>
+        </form>
+        <p class="ai-aviso">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i> Não escreva nem fale CPF, endereço ou senha.<span class="ai-aviso-extra"> A Elô é uma IA e pode errar; ela não substitui a psicóloga nem a advogada.</span>
+        </p>
+      </section>
+    }
   }
 }

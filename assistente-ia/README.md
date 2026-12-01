@@ -70,3 +70,25 @@ Mudou uma tela? Atualize o texto e rode `npm run deploy` de novo.
   o Worker apaga CPF, e-mail e telefone antes de enviar, o site avisa a mãe para não escrever
   dados pessoais e mensagens de crise nem chegam a sair do celular (o site responde na hora com CVV 188).
 - A Elo só explica como usar o site. Não dá orientação psicológica, jurídica nem médica.
+
+## Voz da Elô (dez/2026)
+
+A Elô agora aparece em **todas as telas, para todos os públicos** (mães, psicólogas, advogadas,
+parceiros, administradores e visitantes sem login) e também **fala e ouve**.
+
+```
+Pergunta (texto ou microfone) ──► POST /      ──► Gemini (texto)  ──► resposta
+Resposta                       ──► POST /voz   ──► Gemini TTS      ──► áudio WAV com voz fofinha
+                                       │
+                                       └── se falhar ou acabar a cota: voz do próprio navegador
+```
+
+- **Visitante** (sem login) também pode perguntar, com limite menor, contado pelo IP.
+- A **voz** usa o modelo `GEMINI_MODELO_VOZ` e a voz `GEMINI_VOZ` (padrão "Leda", jovem).
+  Para testar outras vozes, troque no `wrangler.toml` (ex.: "Achernar", "Autonoe") e publique de novo.
+- A cota grátis de voz do Gemini é pequena. Por isso há `LIMITE_VOZ_DIARIO` e, quando acaba,
+  o site usa a voz do navegador (mais aguda e doce) sem a pessoa perceber erro nenhum.
+- O microfone usa o reconhecimento de voz do navegador (Chrome, Edge, Safari, Chrome do Android).
+  No Firefox o botão do microfone não aparece.
+
+Depois de mudar qualquer coisa aqui: `npm run deploy`.

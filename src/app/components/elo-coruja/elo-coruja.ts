@@ -3,7 +3,7 @@ import { Component, HostBinding, HostListener, Input, OnDestroy, computed, signa
 /** Expressões da Elô (as mesmas da folha da mascote + as dos easter eggs). */
 export type ExpressaoElo =
   | 'normal' | 'oi' | 'pensando' | 'acolhendo' | 'piscadinha'
-  | 'risada' | 'tonta' | 'sonhando';
+  | 'risada' | 'tonta' | 'sonhando' | 'falando';
 
 /** Efeitos especiais dos easter eggs. */
 type Efeito = '' | 'cocegas' | 'cachecol' | 'orelhas' | 'pulo' | 'tonta' | 'noite' | 'abraco';

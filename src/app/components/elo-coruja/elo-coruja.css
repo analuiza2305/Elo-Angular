@@ -155,3 +155,8 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="ef-"] *, .fala { animation: none !important; }
 }
+
+/* Falando em voz alta: o bico de baixo abre e fecha */
+.bico-falando { transform-box: fill-box; transform-origin: 50% 0; animation: elo-bico-fala .28s ease-in-out infinite alternate; }
+@keyframes elo-bico-fala { from { transform: translateY(-2px) scaleY(.45); } to { transform: translateY(1px) scaleY(1.05); } }
+@media (prefers-reduced-motion: reduce) { .bico-falando { animation: none; } }

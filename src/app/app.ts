@@ -6,6 +6,7 @@ import { AlertaComponent } from './components/alerta/alerta';
 import { FooterSimplesComponent } from './components/footer-simples/footer-simples';
 import { CpfObrigatorioComponent } from './components/cpf-obrigatorio/cpf-obrigatorio';
 import { AvisoTermosComponent } from './components/aviso-termos/aviso-termos';
+import { AssistenteIaComponent } from './components/assistente-ia/assistente-ia';
 import { AnimacoesService } from './core/services/animacoes.service';
 import { AcessibilidadeService } from './core/services/acessibilidade.service';
 
@@ -26,7 +27,7 @@ const ROTAS_SEM_FOOTER = new Set([
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AlertaComponent, FooterSimplesComponent, CpfObrigatorioComponent, AvisoTermosComponent],
+  imports: [RouterOutlet, AlertaComponent, FooterSimplesComponent, CpfObrigatorioComponent, AvisoTermosComponent, AssistenteIaComponent],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
