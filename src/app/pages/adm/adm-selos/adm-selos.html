@@ -73,79 +73,78 @@
 
   <!-- ===================== ABA: VISÃO GERAL ===================== -->
   @if (aba() === 'geral') {
-    <div class="sl-duas-colunas">
-
-      <!-- PAGOS -->
-      <section class="sl-bloco sl-bloco-pago">
-        <div class="sl-bloco-topo">
-          <span class="pl-nivel premium"><i class="fa-solid fa-crown"></i> Benefícios pagos</span>
-          <p>Vêm de um plano Premium ou de cortesia dada pelo ADM. Têm validade e podem ser encerrados.</p>
+    <!-- como funcionam os dois tipos de selo -->
+    <div class="slv-legenda">
+      <div class="slv-legenda-item">
+        <span class="slv-legenda-icone slv-pago"><i class="fa-solid fa-crown"></i></span>
+        <div>
+          <strong>Selos pagos</strong>
+          <span>Vêm de um plano Premium ou de uma cortesia dada pelo ADM. Têm validade e podem ser encerrados.</span>
         </div>
-        @for (s of pagos; track s.tipo) {
-          <article class="sl-selo-card">
-            <div class="sl-selo-titulo">
-              <span class="sl-selo-icone pago"><i class="fa-solid" [ngClass]="s.icone"></i></span>
-              <div>
-                <h3>{{ s.nome }}</h3>
-                <small>{{ perfisTexto(s.perfis, ' · ') }}</small>
-              </div>
-            </div>
-            <p class="pl-descricao">{{ s.descricao }}</p>
-            <ul class="pl-beneficios">
-              @for (e of s.efeitos; track e) {
-                <li><span class="pl-check"><i class="fa-solid fa-check"></i></span>{{ e }}</li>
-              }
-            </ul>
-            <div class="sl-contagens">
-              @if (s.tipo === 'destaque') {
-                <span><strong>{{ kpis().destaquePlano }}</strong> pelo plano</span>
-                <span><strong>{{ kpis().destaqueCortesia }}</strong> por cortesia</span>
-              } @else {
-                <span><strong>{{ kpis().apoiadorPlano }}</strong> pelo plano</span>
-                <span><strong>{{ kpis().apoiadorCortesia }}</strong> por cortesia</span>
-              }
-            </div>
-            <button type="button" class="pl-btn pl-btn-secundario pl-btn-sm" (click)="mudarAba(s.tipo === 'destaque' ? 'destaque' : 'apoiador')">
-              Gerenciar {{ s.nome.toLowerCase() }} <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </article>
-        }
-      </section>
-
-      <!-- MÉRITO -->
-      <section class="sl-bloco sl-bloco-merito">
-        <div class="sl-bloco-topo">
-          <span class="pl-nivel"><i class="fa-solid fa-medal"></i> Conquistados por mérito</span>
-          <p>Calculados pelas avaliações das mães. Não podem ser comprados nem concedidos: o ADM só pode suspender.</p>
+      </div>
+      <div class="slv-legenda-item">
+        <span class="slv-legenda-icone slv-merito"><i class="fa-solid fa-medal"></i></span>
+        <div>
+          <strong>Selos por mérito</strong>
+          <span>Calculados pelas avaliações das mães. Não podem ser comprados nem concedidos; o ADM só pode suspender.</span>
         </div>
-        @for (s of merito; track s.tipo) {
-          <article class="sl-selo-card">
-            <div class="sl-selo-titulo">
-              <span class="sl-selo-icone merito"><i class="fa-solid" [ngClass]="s.icone"></i></span>
-              <div>
-                <h3>{{ s.nome }}</h3>
-                <small>{{ perfisTexto(s.perfis, ' · ') }}</small>
-              </div>
-            </div>
-            <p class="pl-descricao">{{ s.descricao }}</p>
-            <ul class="pl-beneficios">
-              <li><span class="pl-check"><i class="fa-solid fa-check"></i></span>Pelo menos {{ criterio.avaliacoesMinimas }} avaliações</li>
-              <li><span class="pl-check"><i class="fa-solid fa-check"></i></span>Média mínima de {{ criterio.mediaMinima }} estrelas</li>
-              <li><span class="pl-check"><i class="fa-solid fa-check"></i></span>{{ criterio.recomendacaoMinimaPct }}% ou mais recomendariam</li>
-            </ul>
-            <div class="sl-contagens">
-              <span><strong>{{ kpis().merito }}</strong> conquistaram</span>
-              <span><strong>{{ kpis().suspensos }}</strong> suspensos</span>
-            </div>
-            <button type="button" class="pl-btn pl-btn-secundario pl-btn-sm" (click)="mudarAba('merito')">
-              Acompanhar mérito <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </article>
-        }
-      </section>
+      </div>
     </div>
 
-    <p class="pl-nota"><i class="fa-solid fa-circle-info"></i> Um profissional pode ter os dois tipos ao mesmo tempo (por exemplo, Destaque pelo plano e Bem avaliado por mérito), mas um não substitui o outro: pagar nunca dá o selo de mérito.</p>
+    <div class="slv-grade">
+      @for (s of pagos; track s.tipo) {
+        <article class="slv-card slv-pago">
+          <header class="slv-topo">
+            <span class="slv-medalha"><i class="fa-solid" [ngClass]="s.icone"></i></span>
+            <span class="slv-tipo"><i class="fa-solid fa-crown"></i> Pago</span>
+          </header>
+          <h3>{{ s.nome }}</h3>
+          <div class="slv-perfis">
+            @for (perf of s.perfis; track perf) { <span>{{ perfisTexto([perf], '') }}</span> }
+          </div>
+          <p class="slv-desc">{{ s.descricao }}</p>
+          <ul class="slv-lista">
+            @for (e of s.efeitos; track e) {
+              <li><i class="fa-solid fa-check"></i>{{ e }}</li>
+            }
+          </ul>
+          <div class="slv-numeros">
+            <div><strong>{{ s.tipo === 'destaque' ? kpis().destaquePlano : kpis().apoiadorPlano }}</strong><span>pelo plano</span></div>
+            <div><strong>{{ s.tipo === 'destaque' ? kpis().destaqueCortesia : kpis().apoiadorCortesia }}</strong><span>por cortesia</span></div>
+          </div>
+          <button type="button" class="slv-btn" (click)="mudarAba(s.tipo === 'destaque' ? 'destaque' : 'apoiador')">
+            Gerenciar {{ s.nome.toLowerCase() }} <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+      }
+      @for (s of merito; track s.tipo) {
+        <article class="slv-card slv-merito">
+          <header class="slv-topo">
+            <span class="slv-medalha"><i class="fa-solid" [ngClass]="s.icone"></i></span>
+            <span class="slv-tipo"><i class="fa-solid fa-medal"></i> Por mérito</span>
+          </header>
+          <h3>{{ s.nome }}</h3>
+          <div class="slv-perfis">
+            @for (perf of s.perfis; track perf) { <span>{{ perfisTexto([perf], '') }}</span> }
+          </div>
+          <p class="slv-desc">{{ s.descricao }}</p>
+          <ul class="slv-lista">
+            <li><i class="fa-solid fa-check"></i>Pelo menos {{ criterio.avaliacoesMinimas }} avaliações</li>
+            <li><i class="fa-solid fa-check"></i>Média mínima de {{ criterio.mediaMinima }} estrelas</li>
+            <li><i class="fa-solid fa-check"></i>{{ criterio.recomendacaoMinimaPct }}% ou mais recomendariam</li>
+          </ul>
+          <div class="slv-numeros">
+            <div><strong>{{ kpis().merito }}</strong><span>conquistaram</span></div>
+            <div><strong>{{ kpis().suspensos }}</strong><span>suspensos</span></div>
+          </div>
+          <button type="button" class="slv-btn" (click)="mudarAba('merito')">
+            Acompanhar mérito <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+      }
+    </div>
+
+    <p class="slv-nota"><i class="fa-solid fa-circle-info"></i> Um profissional pode ter os dois tipos ao mesmo tempo (por exemplo, Destaque pelo plano e Bem avaliado por mérito), mas um não substitui o outro: pagar nunca dá o selo de mérito.</p>
   }
 
   <!-- ===================== ABAS: DESTAQUE / APOIADOR ===================== -->
