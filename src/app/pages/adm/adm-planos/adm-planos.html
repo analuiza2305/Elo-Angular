@@ -41,14 +41,27 @@
 </div>
 
 <!-- ABAS -->
-<div class="pl-abas" role="tablist">
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'planos'" [attr.aria-selected]="aba() === 'planos'" (click)="aba.set('planos')">
-    <i class="fa-solid fa-table-cells-large"></i> Planos
-  </button>
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'assinantes'" [attr.aria-selected]="aba() === 'assinantes'" (click)="aba.set('assinantes')">
-    <i class="fa-solid fa-users"></i> Assinantes
-    <span class="pl-aba-contador">{{ assinantes().length }}</span>
-  </button>
+<!-- abas e opções juntas numa barra só -->
+<div class="pl-barra-nav">
+  <div class="pl-abas" role="tablist">
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'planos'" [attr.aria-selected]="aba() === 'planos'" (click)="aba.set('planos')">
+      <i class="fa-solid fa-table-cells-large"></i> Planos
+    </button>
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'assinantes'" [attr.aria-selected]="aba() === 'assinantes'" (click)="aba.set('assinantes')">
+      <i class="fa-solid fa-users"></i> Assinantes
+      <span class="pl-aba-contador">{{ assinantes().length }}</span>
+    </button>
+  </div>
+  @if (aba() === 'planos') {
+    <span class="pl-barra-divisor" aria-hidden="true"></span>
+    <div class="pl-opcoes" role="tablist" aria-label="Público dos planos">
+        @for (pub of publicos; track pub.valor) {
+          <button type="button" role="tab" class="pl-opcao" [class.sel]="filtroPublico() === pub.valor" [attr.aria-selected]="filtroPublico() === pub.valor" (click)="filtroPublico.set(pub.valor)">
+            {{ pub.rotulo }}
+          </button>
+        }
+      </div>
+  }
 </div>
 
 @if (carregando()) {
@@ -63,13 +76,7 @@
 
   <!-- ===================== ABA: PLANOS ===================== -->
   @if (aba() === 'planos') {
-    <div class="pl-opcoes" role="tablist" aria-label="Público dos planos" style="margin-bottom: 18px">
-      @for (pub of publicos; track pub.valor) {
-        <button type="button" role="tab" class="pl-opcao" [class.sel]="filtroPublico() === pub.valor" [attr.aria-selected]="filtroPublico() === pub.valor" (click)="filtroPublico.set(pub.valor)">
-          {{ pub.rotulo }}
-        </button>
-      }
-    </div>
+    
 
     @if (catalogoVazio()) {
       <div class="pl-estado vazio">

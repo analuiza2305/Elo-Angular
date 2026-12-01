@@ -43,14 +43,35 @@
 </div>
 
 <!-- ABAS -->
-<div class="pl-abas" role="tablist">
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'catalogo'" [attr.aria-selected]="aba() === 'catalogo'" (click)="aba.set('catalogo')">
-    <i class="fa-solid fa-table-cells-large"></i> Catálogo
-  </button>
-  <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'contratacoes'" [attr.aria-selected]="aba() === 'contratacoes'" (click)="aba.set('contratacoes')">
-    <i class="fa-solid fa-handshake"></i> Contratações
-    <span class="pl-aba-contador">{{ anuncios().length + pacotes().length }}</span>
-  </button>
+<!-- abas e opções juntas numa barra só -->
+<div class="pl-barra-nav">
+  <div class="pl-abas" role="tablist">
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'catalogo'" [attr.aria-selected]="aba() === 'catalogo'" (click)="aba.set('catalogo')">
+      <i class="fa-solid fa-table-cells-large"></i> Catálogo
+    </button>
+    <button type="button" role="tab" class="pl-aba" [class.ativa]="aba() === 'contratacoes'" [attr.aria-selected]="aba() === 'contratacoes'" (click)="aba.set('contratacoes')">
+      <i class="fa-solid fa-handshake"></i> Contratações
+      <span class="pl-aba-contador">{{ anuncios().length + pacotes().length }}</span>
+    </button>
+  </div>
+  @if (aba() === 'catalogo') {
+    <span class="pl-barra-divisor" aria-hidden="true"></span>
+    <div class="pl-opcoes" role="tablist" aria-label="Tipo de item">
+        @for (m of modelos; track m.valor) {
+          <button type="button" role="tab" class="pl-opcao" [class.sel]="filtroModelo() === m.valor" [attr.aria-selected]="filtroModelo() === m.valor" (click)="filtroModelo.set(m.valor)">
+            <i class="fa-solid" [ngClass]="m.icone"></i> {{ m.rotulo }}
+          </button>
+        }
+      </div>
+  }
+  @if (aba() === 'contratacoes') {
+    <span class="pl-barra-divisor" aria-hidden="true"></span>
+    <div class="pl-opcoes" role="tablist" aria-label="O que listar">
+        <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'anuncios'" (click)="visao.set('anuncios')"><i class="fa-solid fa-bullhorn"></i> Anúncios ({{ anuncios().length }})</button>
+        <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'pacotes'" (click)="visao.set('pacotes')"><i class="fa-solid fa-box-open"></i> Pacotes ({{ pacotes().length }})</button>
+        <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'cobrancas'" (click)="visao.set('cobrancas')"><i class="fa-solid fa-receipt"></i> Cobranças ({{ cobrancas().length }})</button>
+      </div>
+  }
 </div>
 
 @if (carregando()) {
@@ -65,13 +86,7 @@
 
   <!-- ===================== ABA: CATÁLOGO ===================== -->
   @if (aba() === 'catalogo') {
-    <div class="pl-opcoes" role="tablist" aria-label="Tipo de item" style="margin-bottom: 18px">
-      @for (m of modelos; track m.valor) {
-        <button type="button" role="tab" class="pl-opcao" [class.sel]="filtroModelo() === m.valor" [attr.aria-selected]="filtroModelo() === m.valor" (click)="filtroModelo.set(m.valor)">
-          <i class="fa-solid" [ngClass]="m.icone"></i> {{ m.rotulo }}
-        </button>
-      }
-    </div>
+    
 
     @if (catalogoVazio()) {
       <div class="pl-estado vazio">
@@ -142,11 +157,7 @@
 
   <!-- ===================== ABA: CONTRATAÇÕES ===================== -->
   @if (aba() === 'contratacoes') {
-    <div class="pl-opcoes" role="tablist" aria-label="O que listar" style="margin-bottom: 18px">
-      <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'anuncios'" (click)="visao.set('anuncios')"><i class="fa-solid fa-bullhorn"></i> Anúncios ({{ anuncios().length }})</button>
-      <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'pacotes'" (click)="visao.set('pacotes')"><i class="fa-solid fa-box-open"></i> Pacotes ({{ pacotes().length }})</button>
-      <button type="button" role="tab" class="pl-opcao" [class.sel]="visao() === 'cobrancas'" (click)="visao.set('cobrancas')"><i class="fa-solid fa-receipt"></i> Cobranças ({{ cobrancas().length }})</button>
-    </div>
+    
 
     @if (visao() === 'anuncios') {
       @if (anuncios().length === 0) {
