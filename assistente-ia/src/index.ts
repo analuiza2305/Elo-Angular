@@ -20,6 +20,7 @@
  */
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { ESTILO_DA_VOZ, PUBLICOS, Publico, instrucoesPara } from './conhecimento';
+import { RESPOSTA_RESTRITA, pareceAtaque, pedeAlgoRestrito, respostaVazaAlgo } from './protecao';
 
 export interface Env {
   FIREBASE_PROJECT_ID: string;
@@ -163,10 +164,21 @@ async function responderPergunta(request: Request, env: Env, quem: Quem) {
     throw new ErroApi(400, 'invalid-argument', 'Mande uma pergunta.');
   }
 
+  // Proteção 1: pergunta sobre a área restrita ou com cara de ataque nem chega ao Gemini
+  const ultima = historico[historico.length - 1].texto;
+  if (pedeAlgoRestrito(ultima) || pareceAtaque(ultima)) {
+    return { resposta: RESPOSTA_RESTRITA, restrita: true };
+  }
+  // Mensagens antigas da conversa com ataque ou assunto restrito (ou "respostas" forjadas) saem do histórico
+  const conversa = historico.filter((m) =>
+    !pedeAlgoRestrito(m.texto) && !pareceAtaque(m.texto) && !(m.autor === 'assistente' && respostaVazaAlgo(m.texto)));
+  while (conversa.length && conversa[0].autor === 'assistente') conversa.shift();   // começa sempre pela pessoa
+
   // Sem login é sempre visitante (ninguém "vira" adm só dizendo que é)
   const pedido = String(corpo?.publico || '') as Publico;
   const publico: Publico = !quem.logado ? 'visitante' : PUBLICOS.includes(pedido) && pedido !== 'visitante' ? pedido : 'mae';
-  const pagina = typeof corpo?.pagina === 'string' ? corpo.pagina.replace(/[^\w\s/À-ú-]/g, '').slice(0, 60) : '';
+  let pagina = typeof corpo?.pagina === 'string' ? corpo.pagina.replace(/[^\w\s/À-ú-]/g, '').slice(0, 60) : '';
+  if (pedeAlgoRestrito(pagina) || pareceAtaque(pagina)) pagina = '';
 
   // 3. Pergunta ao Gemini
   if (!env.GEMINI_API_KEY) throw new ErroApi(503, 'indisponivel', 'Chave do Gemini não configurada.');
@@ -176,7 +188,7 @@ async function responderPergunta(request: Request, env: Env, quem: Quem) {
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: instrucoesPara(publico, pagina) }] },
-      contents: historico.map((m) => ({ role: m.autor === 'usuario' ? 'user' : 'model', parts: [{ text: m.texto }] })),
+      contents: conversa.map((m) => ({ role: m.autor === 'usuario' ? 'user' : 'model', parts: [{ text: m.texto }] })),
       generationConfig: { temperature: 0.3, maxOutputTokens: 400 },
     }),
   });
@@ -192,6 +204,8 @@ async function responderPergunta(request: Request, env: Env, quem: Quem) {
   if (!texto) throw new ErroApi(503, 'indisponivel', 'A Elô não conseguiu responder.');
 
   contar(chaveUso, total);
+  // Proteção 2: se mesmo assim a resposta citar algo restrito ou pedaços das instruções, troca
+  if (respostaVazaAlgo(texto)) return { resposta: RESPOSTA_RESTRITA, restrita: true };
   return { resposta: texto.slice(0, 2000), restantesHoje: limite - total - 1 };
 }
 
@@ -212,7 +226,7 @@ async function gerarVoz(request: Request, env: Env, quem: Quem, ctx: ExecutionCo
   const chaveVoz = env.GEMINI_API_KEY_VOZ || env.GEMINI_API_KEY;
   if (!chaveVoz) throw new ErroApi(503, 'indisponivel', 'Chave do Gemini não configurada.');
 
-  const voz = env.GEMINI_VOZ || 'Leda';
+  const voz = env.GEMINI_VOZ || 'Zephyr';
 
   // Mesma frase de novo (boas-vindas, respostas frequentes)? Usa o áudio guardado e não gasta cota.
   const cache = (caches as any).default as Cache | undefined;

@@ -11,6 +11,7 @@ import {
 } from '../../services/assistente-ia';
 import { PublicoElo, nomeDaTela, publicoDaConta, publicoPelaRota } from '../../services/elo-publico';
 import { EloVozService, ErroMicrofone } from '../../services/elo-voz';
+import { RESPOSTA_RESTRITA, pareceAtaque, pedeAlgoRestrito } from '../../services/elo-protecao';
 import { EloCorujaComponent, ExpressaoElo } from '../elo-coruja/elo-coruja';
 
 /** Telas onde a Elô não aparece (a videochamada é tela cheia e usa o microfone). */
@@ -286,6 +287,9 @@ export class AssistenteIaComponent implements OnInit, OnDestroy {
     if (pareceCrise(pergunta)) {
       // 1. Pedido de socorro: responde na hora, sem IA
       resposta = respostaDeApoio(publico);
+    } else if (pedeAlgoRestrito(pergunta) || pareceAtaque(pergunta)) {
+      // Área administrativa (secreta) ou tentativa de "quebrar" a Elô: resposta pronta, nada vai para a IA
+      resposta = { autor: 'assistente', origem: 'ia', texto: RESPOSTA_RESTRITA };
     } else if (usoDeHoje() >= (this.logado ? LIMITE_DIARIO_LOCAL : LIMITE_VISITANTE_LOCAL)) {
       // Limite do dia: depois dele, só perguntas frequentes
       resposta = responderPeloFaq(pergunta, publico);

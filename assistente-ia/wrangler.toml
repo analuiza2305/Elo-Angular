@@ -19,8 +19,9 @@ LIMITE_VISITANTE = "10"
 # ---- Voz da Elô (Gemini TTS) ----
 # Modelo de voz. Se o Google trocar o nome, o Worker tenta sozinho outros modelos conhecidos.
 GEMINI_MODELO_VOZ = "gemini-3.8-flash-tts"
-# Voz do Gemini. "Leda" é a voz jovem; outras fofas para testar: "Achernar" (suave), "Autonoe" (brilhante)
-GEMINI_VOZ = "Leda"
+# Voz do Gemini. "Zephyr" é a voz mais brilhante/aguda. Outras para testar: "Leda" (jovem),
+# "Autonoe" (brilhante), "Laomedeia" (animada), "Aoede" (leve). Troque e rode npm run deploy.
+GEMINI_VOZ = "Zephyr"
 # Quantas respostas por dia saem com a voz do Gemini (depois disso, o site usa a voz do navegador)
 LIMITE_VOZ_DIARIO = "25"
 LIMITE_VOZ_VISITANTE = "5"

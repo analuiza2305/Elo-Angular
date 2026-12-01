@@ -71,7 +71,7 @@ const NOMES_DAS_TELAS: Record<string, string> = {
   'pos-consulta': 'Depois da consulta', 'artigos-favoritos': 'Artigos salvos',
   'home-psi': 'Painel da psicóloga', 'home-adv': 'Painel da advogada', 'home-parc': 'Portal do parceiro',
   'perfil-profissional': 'Perfil profissional', 'perfil-psi': 'Perfil profissional', 'perfil-adv': 'Perfil profissional',
-  admin: 'Painel do administrador', 'termos-de-uso': 'Termos de uso', 'politica-de-privacidade': 'Política de privacidade',
+'termos-de-uso': 'Termos de uso', 'politica-de-privacidade': 'Política de privacidade',
 };
 
 export function nomeDaTela(url: string): string {

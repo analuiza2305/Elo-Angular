@@ -24,6 +24,13 @@ export class ErroMicrofone extends Error {}
 const CHAVE_SEM_GEMINI = 'elo_voz_navegador';
 const TEMPO_MAXIMO_GEMINI = 9000;   // ms esperando a voz do Gemini antes de usar a do navegador
 const MAX_CARACTERES = 700;
+/**
+ * Deixa a voz mais aguda e fofinha: toca o áudio um pouquinho mais rápido SEM manter o tom
+ * (1.0 = voz original; 1.15 = uns 2 tons acima, jeitinho de desenho). Ajuste aqui se quiser.
+ */
+const AGUDEZA_GEMINI = 1.15;
+/** Tom da voz reserva do navegador (0 a 2; 1 = normal). */
+const TOM_NAVEGADOR = 1.75;
 
 @Injectable({ providedIn: 'root' })
 export class EloVozService {
@@ -60,7 +67,10 @@ export class EloVozService {
 
     let url = this.audiosGuardados.get(texto);
     if (!url && !this.semGemini()) {
-      url = await this.buscarVozDoGemini(texto).catch(() => undefined);
+      url = await this.buscarVozDoGemini(texto).catch((e) => {
+        console.warn('Elô: a voz do Gemini não respondeu, usando a voz do navegador.', e?.message || e);
+        return undefined;
+      });
       if (url) this.audiosGuardados.set(texto, url);
       else this.marcarSemGemini();
     }
@@ -122,10 +132,16 @@ export class EloVozService {
       audio.onended = () => fim(true);
       audio.onerror = () => fim(false);
       audio.src = url;
+      // Mais aguda: acelera sem preservar o tom (todos os navegadores modernos aceitam)
+      const a = audio as any;
+      a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+      audio.defaultPlaybackRate = AGUDEZA_GEMINI;
+      audio.playbackRate = AGUDEZA_GEMINI;
       audio.play().then(() => {
         if (minhaFala !== this.falaAtual) { audio.pause(); return; }
         this.estado.set('falando');
         this.vozUsada.set('gemini');
+        console.info('Elô: falando com a voz do Gemini.');
       }).catch(() => fim(false));   // navegador bloqueou o som (sem toque antes) ou formato estranho
     });
   }
@@ -147,8 +163,8 @@ export class EloVozService {
         const u = new SpeechSynthesisUtterance(frases[i++]);
         u.lang = 'pt-BR';
         if (voz) u.voice = voz;
-        u.pitch = 1.5;   // mais agudinha = mais fofa
-        u.rate = 1.04;
+        u.pitch = TOM_NAVEGADOR;   // mais agudinha = mais fofa
+        u.rate = 1.05;
         u.volume = 1;
         u.onend = proxima;
         u.onerror = proxima;
@@ -156,6 +172,7 @@ export class EloVozService {
       };
       this.estado.set('falando');
       this.vozUsada.set('navegador');
+      console.info('Elô: falando com a voz do navegador:', voz?.name || '(padrão)');
       proxima();
     });
   }
@@ -260,13 +277,15 @@ async function escolherVozFofa(): Promise<SpeechSynthesisVoice | null> {
     });
     vozes = synth.getVoices();
   }
-  const pt = vozes.filter((v) => /^pt[-_]BR/i.test(v.lang));
-  const femininas = /francisca|luciana|maria|thalita|leticia|letícia|vitoria|vitória|camila|fernanda|joana|female|feminina|google português/i;
+  // Vozes masculinas conhecidas (Windows, Edge, Mac, Android) ficam de fora
+  const masculinas = /daniel|antonio|antônio|ricardo|felipe|heitor|fabio|fábio|donato|humberto|julio|júlio|valerio|valério|nicolau|leonardo|male\b|masculin/i;
+  const pt = vozes.filter((v) => /^pt[-_]BR/i.test(v.lang) && !masculinas.test(v.name));
+  const femininas = /francisca|luciana|maria|thalita|leticia|letícia|vitoria|vitória|camila|fernanda|joana|brenda|elza|giovanna|leila|manuela|yara|female|feminina|google português/i;
   vozEscolhida =
     pt.find((v) => femininas.test(v.name) && /online|natural|neural/i.test(v.name)) ||
     pt.find((v) => femininas.test(v.name)) ||
     pt[0] ||
-    vozes.find((v) => /^pt/i.test(v.lang)) ||
+    vozes.find((v) => /^pt/i.test(v.lang) && !masculinas.test(v.name)) ||
     null;
   return vozEscolhida;
 }

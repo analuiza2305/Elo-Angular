@@ -89,7 +89,7 @@ export const BOAS_VINDAS: Record<PublicoElo, string> = {
   psicologo: 'Oi! Eu sou a Elô 💜 Posso te ajudar a liberar horários, responder pedidos de consulta, usar o prontuário e os documentos. Pode escrever ou falar comigo.',
   advogado: 'Oi! Eu sou a Elô 💜 Posso te ajudar a liberar horários, responder pedidos de consulta, acompanhar clientes e gerar documentos. Pode escrever ou falar comigo.',
   parceiro: 'Oi! Eu sou a Elô 💜 Posso te ajudar a criar eventos, publicar conteúdos e vagas, e entender seus relatórios. Pode escrever ou falar comigo.',
-  adm: 'Oi! Eu sou a Elô 💜 Posso te mostrar onde fica cada coisa do painel: aprovações, denúncias, planos, selos, relatórios… Pode escrever ou falar comigo.',
+  adm: 'Oi! Eu sou a Elô 💜 Posso te ajudar com as partes do EloMaterno que mães, profissionais e parceiros usam. Pode escrever ou falar comigo.',
   visitante: 'Oi, eu sou a Elô, a corujinha do EloMaterno 💜 Posso te contar como a plataforma funciona e te ajudar a entrar ou criar sua conta. Pode escrever ou falar comigo!',
 };
 
@@ -98,7 +98,7 @@ export const SUGESTOES: Record<PublicoElo, string[]> = {
   psicologo: ['Como libero meus horários?', 'Onde vejo pedidos de consulta?', 'Como preencho o prontuário?', 'Como gero um documento?'],
   advogado: ['Como libero meus horários?', 'Onde vejo pedidos de consulta?', 'Onde vejo meus clientes?', 'Como gero um documento?'],
   parceiro: ['Como crio um evento?', 'Como publico uma vaga?', 'Onde vejo meus relatórios?', 'Como edito minha empresa?'],
-  adm: ['Como aprovo um profissional?', 'Onde vejo as denúncias?', 'Como crio um plano?', 'Onde ficam os relatórios?'],
+  adm: ['Como uma mãe marca consulta?', 'Como a profissional libera horários?', 'Como o parceiro cria um evento?', 'Como funciona o fórum?'],
   visitante: ['O que é o EloMaterno?', 'Como crio minha conta?', 'As consultas são de graça?', 'Sou psicóloga, como participo?'],
 };
 
@@ -238,17 +238,7 @@ const FAQ_PARCEIRO: ItemFaq[] = [
   { palavras: ['excluir', 'apagar conta', 'configura', 'notifica'], resposta: 'Em "Configurações", no menu, ficam as preferências da conta, as notificações e a opção "Excluir sua conta".', link: { rotulo: 'Portal do parceiro', rota: '/home-parc' } },
 ];
 
-const FAQ_ADM: ItemFaq[] = [
-  { palavras: ['aprova', 'analise', 'cadastro', 'recusar', 'document'], resposta: 'Na aba "Aprovações" ficam os cadastros esperando análise. Abra um cadastro para ver informações e documentos, e toque em "Aprovar" ou "Recusar". Dá para deixar observações.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['denuncia', 'denunciado', 'reportado'], resposta: 'Na aba "Denúncias" você filtra por tipo (posts do fórum, Comunidade, eventos) e período. Os posts denunciados também aparecem na aba "Fórum", filtro "Denunciados".', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['usuario', 'suspender', 'reativar', 'bloquear', 'mae', 'perfil'], resposta: 'Na aba "Usuários" fica a lista de todo mundo, com filtros Mães, Profissionais e Parceiros. Toque na pessoa para ver o perfil e suspender ou reativar a conta.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['plano', 'beneficio', 'preco', 'contrata'], resposta: 'Na aba "Planos" você cria um "Novo plano", edita benefícios e preços e acompanha as contratações.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['selo'], resposta: 'Na aba "Selos" você vê e entrega os selos de reconhecimento para profissionais e parceiros.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['divulga'], resposta: 'Na aba "Divulgação" ficam os pedidos e espaços de divulgação das empresas parceiras.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['relatorio', 'receita', 'lucro', 'custo', 'grafico'], resposta: 'Na aba "Relatórios" ficam receita, custos, lucro e novas assinaturas, com gráficos por período.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['moderac', 'palavra', 'bloquead'], resposta: 'Na aba "Moderação" você ajusta as regras e as palavras bloqueadas da moderação automática.', link: { rotulo: 'Painel', rota: '/admin' } },
-  { palavras: ['equipe', 'permiss', 'admin', 'moderador', 'configura'], resposta: 'Em "Configurações" você gerencia a equipe administradora e as permissões (Super admin, Administrador e Moderador).', link: { rotulo: 'Painel', rota: '/admin' } },
-];
+// A área administrativa é secreta: a Elô não tem respostas sobre ela (nem aqui, nem no Worker).
 
 const FAQ_VISITANTE: ItemFaq[] = [
   { palavras: ['o que e', 'elomaterno', 'elo materno', 'plataforma', 'funciona'], resposta: 'O EloMaterno é uma plataforma gratuita de apoio a mães: consultas on-line com psicólogas e advogadas, fórum entre mães, eventos, conteúdos e vagas de emprego. Tudo de graça para as mães.', link: { rotulo: 'Página inicial', rota: '/' } },
@@ -281,7 +271,7 @@ const FAQS: Record<PublicoElo, ItemFaq[]> = {
   psicologo: FAQ_PROFISSIONAL('/home-psi', 'Pacientes'),
   advogado: FAQ_PROFISSIONAL('/home-adv', 'Clientes'),
   parceiro: FAQ_PARCEIRO,
-  adm: FAQ_ADM,
+  adm: [...FAQ_MAE, ...FAQ_PARCEIRO],
   visitante: FAQ_VISITANTE,
 };
 
@@ -290,7 +280,7 @@ const EXEMPLOS: Record<PublicoElo, string> = {
   psicologo: '"como libero horários?", "onde aceito pedidos?" ou "como gero um documento?"',
   advogado: '"como libero horários?", "onde aceito pedidos?" ou "como gero um documento?"',
   parceiro: '"como crio um evento?", "como publico uma vaga?" ou "onde vejo relatórios?"',
-  adm: '"como aprovo um cadastro?", "onde vejo denúncias?" ou "como crio um plano?"',
+  adm: '"como uma mãe marca consulta?" ou "como o parceiro cria um evento?"',
   visitante: '"como crio minha conta?", "é de graça?" ou "sou psicóloga, como participo?"',
 };
 
