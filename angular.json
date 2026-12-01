@@ -28,7 +28,8 @@
             "styles": [
               "src/styles.css",
               "src/animacoes.css",
-              "src/planos.css"
+              "src/planos.css",
+              "src/adm-painel.css"
             ],
             "server": "src/main.server.ts",
             "outputMode": "server",

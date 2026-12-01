@@ -64,6 +64,8 @@ interface AtividadeItem {
   corIcone: string;
   titulo: string;
   descricao: string;
+  /** quando aconteceu (ms), para mostrar "há 5 min" na Home */
+  quando?: number;
 }
 
 /**
@@ -608,10 +610,24 @@ export class Adm implements OnInit, OnDestroy, AfterViewInit {
     };
   }
 
+  aprovCategoria: '' | 'Psicólogo(a)' | 'Advogado(a)' = '';
+
+  readonly chipsStatusAprovacao: { chave: 'todos' | 'em_analise' | 'pendencia' | 'aprovado'; rotulo: string; icone: string }[] = [
+    { chave: 'em_analise', rotulo: 'Em análise', icone: 'fa-solid fa-user-clock' },
+    { chave: 'pendencia', rotulo: 'Com pendência', icone: 'fa-regular fa-clock' },
+    { chave: 'aprovado', rotulo: 'Aprovados', icone: 'fa-solid fa-circle-check' },
+    { chave: 'todos', rotulo: 'Todos', icone: 'fa-solid fa-users' },
+  ];
+
+  contarStatusAprovacao(chave: 'todos' | 'em_analise' | 'pendencia' | 'aprovado'): number {
+    return chave === 'todos' ? this.solicitacoesProfissionais.length : this.contarPorStatusAprovacao(chave);
+  }
+
   get solicitacoesFiltradas(): SolicitacaoProfissional[] {
     const termo = this.termoBuscaAprovacao.trim().toLowerCase();
 
     return this.solicitacoesProfissionais.filter(sol => {
+      if (this.aprovCategoria && sol.categoria !== this.aprovCategoria) return false;
       const bateTermo =
         !termo ||
         sol.nome.toLowerCase().includes(termo) ||
@@ -639,14 +655,141 @@ export class Adm implements OnInit, OnDestroy, AfterViewInit {
     this.profissionalSelecionado = null;
   }
 
-  /** Troca a "visão" da aba Usuários (Todos / Mães / Profissionais / Parceiros / Aprovações). */
+  /**
+   * Troca a "visão" da aba Usuários. Hoje a aba é uma lista só: a visão vira
+   * o filtro de tipo (Todos / Mães / Profissionais / Parceiros). "aprovacao" leva
+   * para a aba Aprovações.
+   */
   mudarVisaoUsuarios(visao: VisaoUsuarios): void {
-    if (visao === 'aprovacao' || visao === 'profissionais' || visao === 'parceiros') {
+    if (visao === 'aprovacao') {
       this.mudarSubAbaParceiros(visao);
       return;
     }
     this.usuariosVisao = visao;
+    this.filtroTipoUsuarios = visao === 'maes' ? 'mae' : visao === 'profissionais' ? 'prof' : visao === 'parceiros' ? 'parceiro' : 'todos';
+    this.usuariosMostrar = this.usuariosPorVez;
     this.profissionalSelecionado = null;
+  }
+
+  // --- Lista única da aba Usuários (chips de tipo + filtros + ficha ao lado) ---
+  filtroTipoUsuarios: 'todos' | 'mae' | 'prof' | 'parceiro' = 'todos';
+  /** '' = qualquer data; senão, número de dias para trás */
+  usuariosPeriodo: '' | '7' | '30' | '365' = '';
+  usuariosOrdem: 'recentes' | 'nome' = 'recentes';
+  readonly usuariosPorVez = 12;
+  usuariosMostrar = 12;
+  /** guarda a chave (e não o objeto), para a ficha continuar certa quando a lista recarrega */
+  usuarioSelecionadoChave: string | null = null;
+  get usuarioSelecionado(): UsuarioUnificado | null {
+    if (!this.usuarioSelecionadoChave) return null;
+    return this.usuariosTodos.find((u) => u.chave === this.usuarioSelecionadoChave) || null;
+  }
+
+  readonly chipsTiposUsuarios: { chave: 'todos' | 'mae' | 'prof' | 'parceiro'; rotulo: string; icone: string }[] = [
+    { chave: 'todos', rotulo: 'Todos', icone: 'fa-solid fa-users' },
+    { chave: 'mae', rotulo: 'Mães', icone: 'fa-solid fa-person-breastfeeding' },
+    { chave: 'prof', rotulo: 'Profissionais', icone: 'fa-solid fa-user-doctor' },
+    { chave: 'parceiro', rotulo: 'Parceiros', icone: 'fa-solid fa-handshake' },
+  ];
+
+  contarTipoUsuarios(chave: 'todos' | 'mae' | 'prof' | 'parceiro'): number {
+    if (chave === 'todos') return this.usuariosTodos.length;
+    return this.usuariosTodos.filter((u) => this.bateTipoUsuario(u, chave)).length;
+  }
+
+  private bateTipoUsuario(u: UsuarioUnificado, chave: 'todos' | 'mae' | 'prof' | 'parceiro'): boolean {
+    if (chave === 'todos') return true;
+    if (chave === 'prof') return u.tipo === 'psicologo' || u.tipo === 'advogado';
+    return u.tipo === chave;
+  }
+
+  escolherTipoUsuarios(chave: 'todos' | 'mae' | 'prof' | 'parceiro'): void {
+    this.filtroTipoUsuarios = chave;
+    this.usuariosMostrar = this.usuariosPorVez;
+  }
+
+  get usuariosTemFiltro(): boolean {
+    return this.filtroTipoUsuarios !== 'todos' || !!this.termoBuscaUsuarios.trim() || this.filtroSituacaoUsuarios !== 'todas' || !!this.usuariosPeriodo;
+  }
+
+  limparFiltrosUsuarios(): void {
+    this.filtroTipoUsuarios = 'todos';
+    this.termoBuscaUsuarios = '';
+    this.filtroSituacaoUsuarios = 'todas';
+    this.usuariosPeriodo = '';
+    this.usuariosMostrar = this.usuariosPorVez;
+  }
+
+  /** Lista visível, em grupos por data de cadastro ("Esta semana", "Este mês", "Antes"). */
+  get usuariosAgrupados(): { rotulo: string; itens: UsuarioUnificado[] }[] {
+    const visiveis = this.usuariosFiltrados.slice(0, this.usuariosMostrar);
+    if (this.usuariosOrdem === 'nome') return [{ rotulo: '', itens: visiveis }];
+    const grupos: { rotulo: string; itens: UsuarioUnificado[] }[] = [];
+    for (const u of visiveis) {
+      const rotulo = this.grupoPorData(u.cadastroTs);
+      const ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.rotulo === rotulo) ultimo.itens.push(u);
+      else grupos.push({ rotulo, itens: [u] });
+    }
+    return grupos;
+  }
+
+  /** true se a data (ms) está dentro dos últimos N dias ('' = qualquer data). */
+  dentroDoPeriodo(ts: number, periodo: '' | '7' | '30' | '365'): boolean {
+    if (!periodo) return true;
+    return !!ts && Date.now() - ts <= +periodo * 86400000;
+  }
+
+  /** Agrupa uma lista já ordenada por data em "Esta semana" / "Este mês" / "Antes". */
+  agruparPorData<T>(itens: T[], ts: (item: T) => number): { rotulo: string; itens: T[] }[] {
+    const grupos: { rotulo: string; itens: T[] }[] = [];
+    for (const item of itens) {
+      const rotulo = this.grupoPorData(ts(item));
+      const ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.rotulo === rotulo) ultimo.itens.push(item);
+      else grupos.push({ rotulo, itens: [item] });
+    }
+    return grupos;
+  }
+
+  /** "Esta semana" / "Este mês" / "Antes" para agrupar listas por data. */
+  grupoPorData(ts: number): string {
+    if (!ts) return 'Sem data';
+    const dias = (Date.now() - ts) / 86400000;
+    if (dias < 7) return 'Esta semana';
+    if (dias < 31) return 'Este mês';
+    return 'Antes';
+  }
+
+  mostrarMaisUsuarios(): void {
+    this.usuariosMostrar += this.usuariosPorVez;
+  }
+
+  selecionarUsuario(u: UsuarioUnificado): void {
+    this.usuarioSelecionadoChave = u.chave;
+  }
+
+  fecharFichaUsuario(): void {
+    this.usuarioSelecionadoChave = null;
+  }
+
+  /** Ação de suspender / reativar a partir da ficha ao lado da lista. */
+  alternarSituacaoUsuario(u: UsuarioUnificado): void {
+    const ativo = u.situacao === 'ativo';
+    if (u.tipo === 'mae' && u.mae) {
+      if (ativo) this.abrirModalSuspensao(u.mae); else this.abrirModalReativacao(u.mae);
+    } else if (u.tipo === 'parceiro' && u.parceiro) {
+      if (ativo) this.suspenderParceiroLista(u.parceiro); else this.reativarCadastroLista('parceiro', u.parceiro);
+    } else if (u.profissional) {
+      if (ativo) this.suspenderProfissionalLista(u.profissional); else this.reativarCadastroLista('profissional', u.profissional);
+    }
+  }
+
+  /** Rótulo do documento na ficha: Cidade, CRP, OAB ou CNPJ. */
+  rotuloDocumentoUsuario(u: UsuarioUnificado): string {
+    if (u.tipo === 'mae') return 'Cidade';
+    if (u.tipo === 'parceiro') return 'CNPJ';
+    return u.tipo === 'psicologo' ? 'CRP' : 'OAB';
   }
 
   /** Lista "Todos" já filtrada por busca e situação. */
@@ -658,8 +801,11 @@ export class Adm implements OnInit, OnDestroy, AfterViewInit {
         || u.nome.toLowerCase().includes(termo)
         || u.email.toLowerCase().includes(termo)
         || u.detalhe.toLowerCase().includes(termo);
-      return bateSituacao && bateTermo && this.noPeriodo(u.cadastroTs, this.usuariosDe, this.usuariosAte);
-    });
+      const batePeriodo = !this.usuariosPeriodo || (!!u.cadastroTs && Date.now() - u.cadastroTs <= +this.usuariosPeriodo * 86400000);
+      return this.bateTipoUsuario(u, this.filtroTipoUsuarios) && bateSituacao && bateTermo && batePeriodo;
+    }).sort((a, b) => this.usuariosOrdem === 'nome'
+      ? a.nome.localeCompare(b.nome, 'pt-BR')
+      : (b.cadastroTs || 0) - (a.cadastroTs || 0));
   }
 
   get totalPaginasUsuarios(): number {
@@ -686,19 +832,16 @@ export class Adm implements OnInit, OnDestroy, AfterViewInit {
     return { ativo: 'Ativo', pendente: 'Em análise', suspenso: 'Suspenso', recusado: 'Pendência' }[s];
   }
 
-  /** Clique em "Ver perfil" na lista Todos: vai pra visão certa e já abre o perfil. */
+  /** "Abrir perfil completo" na ficha: abre o perfil certo sem sair da lista. */
   abrirUsuario(u: UsuarioUnificado): void {
     if (u.tipo === 'mae' && u.mae) {
-      this.mudarVisaoUsuarios('maes');
       void this.abrirPerfilMae(u.mae);
     } else if (u.tipo === 'parceiro' && u.parceiro) {
-      this.mudarVisaoUsuarios('parceiros');
       this.abrirPerfilParceiroLista(u.parceiro);
     } else if (u.solicitacao && u.solicitacao.status !== 'aprovado') {
       this.mudarVisaoUsuarios('aprovacao');
       this.abrirDetalheProfissional(u.solicitacao);
     } else if (u.profissional) {
-      this.mudarVisaoUsuarios('profissionais');
       this.abrirPerfilProfissionalLista(u.profissional);
     }
   }
@@ -1266,6 +1409,19 @@ export class Adm implements OnInit, OnDestroy, AfterViewInit {
     const rect = alvo.getBoundingClientRect();
     this.heroMouseX = `${((event.clientX - rect.left) / rect.width) * 100}%`;
     this.heroMouseY = `${((event.clientY - rect.top) / rect.height) * 100}%`;
+  }
+
+  /** "agora", "há 5 min", "há 3 h", "ontem" ou a data, para a lista de atividade recente. */
+  tempoRelativo(quando: number): string {
+    const minutos = Math.floor((Date.now() - quando) / 60000);
+    if (minutos < 1) return 'agora';
+    if (minutos < 60) return `há ${minutos} min`;
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return `há ${horas} h`;
+    const dias = Math.floor(horas / 24);
+    if (dias === 1) return 'ontem';
+    if (dias < 7) return `há ${dias} dias`;
+    return new Date(quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   }
 
   onHeroMouseLeave(): void {
@@ -2885,12 +3041,47 @@ formatarDataErro(valor: unknown): Date | null {
       && (this.filtroStatusDenuncia === 'todas' || (this.filtroStatusDenuncia === 'aberta' ? this.denunciaEmAberto(d) : !this.denunciaEmAberto(d)))
       && (!this.filtroDonoDenuncia || d.alvoDono === this.filtroDonoDenuncia)
       && this.noPeriodo(d.ts, this.denunciaDe, this.denunciaAte)
+      && this.dentroDoPeriodo(d.ts, this.denunciaPeriodo)
       && (!termo || d.alvoTitulo.toLowerCase().includes(termo) || d.alvoDono.toLowerCase().includes(termo)
           || d.motivo.toLowerCase().includes(termo) || d.denuncianteNome.toLowerCase().includes(termo)));
   }
 
   get donosDenuncias(): string[] {
     return [...new Set(this.denunciasLista.map((d) => d.alvoDono).filter((n) => !!n))].sort((a, b) => a.localeCompare(b));
+  }
+
+  denunciaPeriodo: '' | '7' | '30' | '365' = '';
+
+  readonly chipsTiposDenuncia: { chave: 'todas' | 'post' | 'artigo' | 'evento'; rotulo: string; icone: string }[] = [
+    { chave: 'todas', rotulo: 'Todas', icone: 'fa-solid fa-flag' },
+    { chave: 'post', rotulo: 'Posts do fórum', icone: 'fa-regular fa-comments' },
+    { chave: 'artigo', rotulo: 'Comunidade', icone: 'fa-regular fa-file-lines' },
+    { chave: 'evento', rotulo: 'Eventos', icone: 'fa-regular fa-calendar' },
+  ];
+
+  /** Contagem do chip: respeita o filtro de situação escolhido (em aberto, resolvidas ou todas). */
+  contarChipDenuncia(chave: 'todas' | 'post' | 'artigo' | 'evento'): number {
+    return this.denunciasLista.filter((d) =>
+      (chave === 'todas' || d.tipo === chave)
+      && (this.filtroStatusDenuncia === 'todas' || (this.filtroStatusDenuncia === 'aberta' ? this.denunciaEmAberto(d) : !this.denunciaEmAberto(d)))).length;
+  }
+
+  get denunciasTemFiltro(): boolean {
+    return this.filtroTipoDenuncia !== 'todas' || !!this.filtroDonoDenuncia || !!this.denunciaPeriodo || !!this.buscaDenuncias.trim() || this.filtroStatusDenuncia !== 'aberta';
+  }
+
+  limparFiltrosDenuncias(): void {
+    this.filtroTipoDenuncia = 'todas';
+    this.filtroDonoDenuncia = '';
+    this.denunciaPeriodo = '';
+    this.denunciaDe = '';
+    this.denunciaAte = '';
+    this.buscaDenuncias = '';
+    this.filtroStatusDenuncia = 'aberta';
+  }
+
+  get denunciasAgrupadas(): { rotulo: string; itens: DenunciaAdm[] }[] {
+    return this.agruparPorData([...this.denunciasFiltradas].sort((a, b) => (b.ts || 0) - (a.ts || 0)), (d) => d.ts);
   }
 
   contarDenuncias(tipo: 'post' | 'artigo' | 'evento'): number {
@@ -3393,7 +3584,7 @@ if (this.errosChart) {
     });
 
     eventos.sort((a, b) => b.quando - a.quando);
-    this.atividadesRecentes = eventos.slice(0, 5).map((e) => e.item);
+    this.atividadesRecentes = eventos.slice(0, 5).map((e) => ({ ...e.item, quando: e.quando }));
   }
 
   async aprovar(
@@ -3943,24 +4134,40 @@ async carregarUsuarios(): Promise<void> {
   }
 
   /** Formata uma data de nascimento (string) como "16/05/2008". */
-  formatarDataNascimento(dataNascimento: string): string {
+  /**
+   * Converte o que vier do Firestore numa data: Timestamp, Date, número (ms),
+   * texto ISO ("2008-05-24") ou texto brasileiro ("24/05/2008").
+   */
+  private paraData(valor: any): Date | null {
+    if (!valor) return null;
+    if (valor instanceof Date) return isNaN(valor.getTime()) ? null : valor;
+    if (typeof valor?.toDate === 'function') return valor.toDate();
+    if (typeof valor?.seconds === 'number') return new Date(valor.seconds * 1000);
+    if (typeof valor === 'number') return new Date(valor);
+    if (typeof valor === 'string') {
+      const br = valor.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (br) return new Date(+br[3], +br[2] - 1, +br[1]);
+      const d = new Date(valor);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    return null;
+  }
+
+  formatarDataNascimento(dataNascimento: any): string {
     if (!dataNascimento) {
       return '';
     }
-    const data = new Date(dataNascimento);
-    if (isNaN(data.getTime())) {
-      return dataNascimento;
+    const data = this.paraData(dataNascimento);
+    if (!data) {
+      return typeof dataNascimento === 'string' ? dataNascimento : '—';
     }
     return new Intl.DateTimeFormat('pt-BR').format(data);
   }
 
   /** Calcula a idade a partir de uma data de nascimento (string). */
-  calcularIdade(dataNascimento: string): number | null {
-    if (!dataNascimento) {
-      return null;
-    }
-    const nascimento = new Date(dataNascimento);
-    if (isNaN(nascimento.getTime())) {
+  calcularIdade(dataNascimento: any): number | null {
+    const nascimento = this.paraData(dataNascimento);
+    if (!nascimento) {
       return null;
     }
     const hoje = new Date();
@@ -4059,7 +4266,38 @@ async carregarUsuarios(): Promise<void> {
   get postsFiltradosForum(): PostForum[] {
     return this.postsFiltradosForumBase.filter((p) =>
       (!this.forumCategoria || p.categoria === this.forumCategoria)
-      && this.noPeriodo(p.dataTs, this.forumDe, this.forumAte));
+      && this.noPeriodo(p.dataTs, this.forumDe, this.forumAte)
+      && this.dentroDoPeriodo(p.dataTs, this.forumPeriodo));
+  }
+
+  forumPeriodo: '' | '7' | '30' | '365' = '';
+  readonly forumPorVez = 15;
+  forumMostrar = 15;
+
+  readonly chipsFiltroForum: { chave: FiltroPostsForum; rotulo: string; icone: string }[] = [
+    { chave: 'todos', rotulo: 'Todos os posts', icone: 'fa-solid fa-comments' },
+    { chave: 'denunciados', rotulo: 'Denunciados', icone: 'fa-solid fa-circle-exclamation' },
+    { chave: 'advertidos', rotulo: 'Advertidos', icone: 'fa-solid fa-triangle-exclamation' },
+    { chave: 'removidos', rotulo: 'Removidos', icone: 'fa-solid fa-circle-xmark' },
+  ];
+
+  get forumTemFiltro(): boolean {
+    return this.filtroPostsForum !== 'todos' || !!this.forumCategoria || !!this.forumPeriodo || !!this.buscaPostsForum.trim();
+  }
+
+  limparFiltrosForum(): void {
+    this.filtroPostsForum = 'todos';
+    this.forumCategoria = '';
+    this.forumPeriodo = '';
+    this.forumDe = '';
+    this.forumAte = '';
+    this.buscaPostsForum = '';
+    this.forumMostrar = this.forumPorVez;
+  }
+
+  get postsForumAgrupados(): { rotulo: string; itens: PostForum[] }[] {
+    const ordenados = [...this.postsFiltradosForum].sort((a, b) => (b.dataTs || 0) - (a.dataTs || 0));
+    return this.agruparPorData(ordenados.slice(0, this.forumMostrar), (p) => p.dataTs);
   }
 
   get categoriasForumAdm(): string[] {
@@ -4095,6 +4333,7 @@ async carregarUsuarios(): Promise<void> {
 
   filtrarPostsForum(filtro: FiltroPostsForum): void {
     this.filtroPostsForum = filtro;
+    this.forumMostrar = this.forumPorVez;
   }
 
   /**
