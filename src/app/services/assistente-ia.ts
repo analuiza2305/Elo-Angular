@@ -12,8 +12,16 @@ import { PublicoElo } from './elo-publico';
  *    responde pelas perguntas frequentes daqui de baixo. Assim a Elô nunca fica muda.
  */
 
-/** Endereço do Worker. Aparece no terminal depois do `npx wrangler deploy` dentro de assistente-ia/. */
-export const URL_ASSISTENTE = 'https://elo-materno-assistente.elomaterno-ia.workers.dev';
+/**
+ * Dois Workers, cada um na conta Cloudflare de uma pessoa do grupo e com a própria chave do Gemini
+ * (cada chave tem a sua cota grátis):
+ *  - URL_ASSISTENTE_MAES (conta da Ana): responde as MÃES (texto).
+ *  - URL_ASSISTENTE (conta da Samy): responde os outros públicos (psicólogas, advogadas, parceiros,
+ *    adm, visitantes) e faz a VOZ da Elô (/voz).
+ * O endereço aparece no terminal depois do `npm run deploy` dentro de assistente-ia/.
+ */
+export const URL_ASSISTENTE_MAES = 'https://elo-materno-assistente.elomaterno-ia.workers.dev';
+export const URL_ASSISTENTE = 'https://elo-materno-assistente.elomaterno.workers.dev';
 
 /** Limite do lado do site (o Worker também confere). */
 export const LIMITE_DIARIO_LOCAL = 30;
@@ -352,11 +360,13 @@ export async function perguntarParaIa(historico: MensagemAssistente[], publico: 
   const mensagens = historico
     .filter((m) => m.origem !== 'apoio')            // pedidos de socorro não vão para a IA
     .slice(-8)
-    .map((m) => ({ autor: m.autor, texto: m.texto }));
+    // 'mae' é o nome que todas as versões do Worker entendem (a nova também aceita 'usuario')
+    .map((m) => ({ autor: m.autor === 'assistente' ? 'assistente' : 'mae', texto: m.texto }));
 
+  const url = publico === 'mae' ? URL_ASSISTENTE_MAES : URL_ASSISTENTE;
   let resp: Response;
   try {
-    resp = await fetch(URL_ASSISTENTE, {
+    resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await cabecalhoDeLogin()) },
       body: JSON.stringify({ mensagens, publico, pagina }),
