@@ -1,0 +1,1280 @@
+/* =========================================================
+   PAINEL DE ADMINISTRAÇÃO — acabamento "macio" e banners
+   ---------------------------------------------------------
+   Fica por cima de adm.css (e de adm-selos.css), por isso
+   usa `app-adm:not(#_a):not(#_b):not(#_c)` para ganhar a especificidade.
+
+   - Banners: mesmo visual do banner de Planos/Divulgação
+     (src/planos.css). Ilustrações em
+     public/img/adm/{pagina}-ilustracao-{claro|escuro}.webp
+   - Home: o banner gradiente interativo continua igual.
+   - O header (app-header) não é alterado aqui.
+   ========================================================= */
+
+body app-adm:not(#_a):not(#_b):not(#_c) {
+  --adm-tinta: #2D1E4E;
+  --adm-texto: #4A3F6B;
+  --adm-texto-2: #7A7098;
+  --adm-roxo: #5B3D99;
+  --adm-roxo-grad: linear-gradient(135deg, #8E72DC 0%, #5B3D99 100%);
+  --adm-card: #FFFFFF;
+  --adm-card-suave: #FBF9FF;
+  --adm-lilas: #F4EFFE;
+  --adm-lilas-2: #EDE5FD;
+  --adm-borda: rgba(214, 200, 245, 0.45);
+  --adm-sombra: 0 2px 4px rgba(91, 61, 153, 0.03), 0 18px 44px rgba(91, 61, 153, 0.07);
+  --adm-sombra-hover: 0 2px 4px rgba(91, 61, 153, 0.04), 0 22px 50px rgba(91, 61, 153, 0.11);
+  --adm-raio-g: 30px;
+  --adm-raio-m: 24px;
+  --adm-raio-p: 16px;
+  background: linear-gradient(170deg, #FAF7FF 0%, #F5F0FE 55%, #F2ECFD 100%) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) {
+  --adm-tinta: #F4F1FF;
+  --adm-texto: #D6CEF2;
+  --adm-texto-2: #A79EC9;
+  --adm-card: #1E1932;
+  --adm-card-suave: #221C38;
+  --adm-lilas: rgba(167, 139, 250, 0.10);
+  --adm-lilas-2: rgba(167, 139, 250, 0.16);
+  --adm-borda: rgba(255, 255, 255, 0.06);
+  --adm-sombra: 0 18px 40px rgba(0, 0, 0, 0.28);
+  --adm-sombra-hover: 0 22px 48px rgba(0, 0, 0, 0.36);
+  background: linear-gradient(170deg, #17132A 0%, #141024 100%) !important;
+}
+
+/* =========================================================
+   1. BANNERS DAS PÁGINAS (Usuários, Aprovações, Denúncias,
+      Fórum, Moderação, Erros, Selos, Relatórios, Configurações)
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner {
+  position: relative !important;
+  isolation: isolate;
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-height: 210px;
+  margin: 0 0 26px !important;
+  padding: 36px 42px !important;
+  border-radius: 30px !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 14px 36px rgba(124, 95, 203, 0.12), 0 2px 6px rgba(124, 95, 203, 0.06) !important;
+  background:
+    radial-gradient(circle at 8% 110%, rgba(196, 176, 245, 0.45) 0, transparent 32%),
+    radial-gradient(circle at 70% -20%, rgba(255, 255, 255, 0.9) 0, transparent 40%),
+    linear-gradient(120deg, #F6F0FE 0%, #F1E9FD 55%, #EDE2FC 100%) !important;
+  overflow: hidden !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35) !important;
+  background:
+    radial-gradient(circle at 8% 110%, rgba(124, 82, 224, 0.35) 0, transparent 32%),
+    radial-gradient(circle at 72% 0%, rgba(124, 82, 224, 0.35) 0, transparent 45%),
+    linear-gradient(120deg, #251250 0%, #2B1663 55%, #22104A 100%) !important;
+}
+/* as bolinhas de brilho antigas saem; quem decora agora é a ilustração */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner::before,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner::after { display: none !important; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-arte {
+  position: absolute; z-index: 0; right: 0; top: 0; bottom: 0; width: 58%;
+  pointer-events: none;
+  background: right bottom / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%), linear-gradient(180deg, transparent 0, #000 22%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 26%), linear-gradient(180deg, transparent 0, #000 22%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-usuarios      { background-image: url('/img/adm/usuarios-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-aprovacoes    { background-image: url('/img/adm/aprovacoes-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-denuncias     { background-image: url('/img/adm/denuncias-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-forum         { background-image: url('/img/adm/forum-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-moderacao     { background-image: url('/img/adm/moderacao-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-erros         { background-image: url('/img/adm/erros-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-selos         { background-image: url('/img/adm/selos-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-relatorios    { background-image: url('/img/adm/relatorios-ilustracao-claro.webp'); }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-configuracoes { background-image: url('/img/adm/configuracoes-ilustracao-claro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-usuarios      { background-image: url('/img/adm/usuarios-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-aprovacoes    { background-image: url('/img/adm/aprovacoes-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-denuncias     { background-image: url('/img/adm/denuncias-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-forum         { background-image: url('/img/adm/forum-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-moderacao     { background-image: url('/img/adm/moderacao-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-erros         { background-image: url('/img/adm/erros-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-selos         { background-image: url('/img/adm/selos-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-relatorios    { background-image: url('/img/adm/relatorios-ilustracao-escuro.webp'); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-arte-configuracoes { background-image: url('/img/adm/configuracoes-ilustracao-escuro.webp'); }
+
+/* texto do banner por cima da ilustração */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner > :not(.adm-banner-arte) { position: relative; z-index: 1; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-texto,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-info,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info { max-width: 47%; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-info,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info { display: flex; align-items: flex-start; gap: 18px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-texto { display: flex; flex-direction: column; gap: 8px; }
+
+/* ícone em círculo roxo, igual ao do banner de Planos */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-icone,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-icone,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-icone {
+  align-self: flex-start;
+  display: grid !important; place-items: center;
+  width: 58px !important; height: 58px !important; min-width: 58px !important;
+  border-radius: 50% !important;
+  background: var(--adm-roxo-grad) !important; color: #FFFFFF !important;
+  font-size: 1.25rem !important;
+  box-shadow: 0 10px 24px rgba(91, 61, 153, 0.28) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-icone i,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-icone i,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-icone i { color: inherit !important; }
+
+/* títulos e subtítulos do banner */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .page-title,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-titulo,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info h2 {
+  margin: 0 !important;
+  font-family: 'Poppins', 'Nunito', sans-serif !important;
+  font-size: 1.9rem !important; font-weight: 700 !important; line-height: 1.15 !important;
+  letter-spacing: -0.2px !important;
+  color: #2D1E4E !important; text-align: left !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .page-subtitle,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-subtitulo,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info p {
+  margin: 6px 0 0 !important; max-width: 520px !important;
+  color: #6B5E8E !important; font-size: 1rem !important; line-height: 1.55 !important; text-align: left !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .page-title,
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-titulo,
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info h2 { color: #F4F1FF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .page-subtitle,
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-subtitulo,
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info p { color: #C0B6DC !important; }
+
+/* pílulas de vidro com os números da página */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--adm-roxo); font: 800 0.8rem 'Nunito', sans-serif;
+  backdrop-filter: blur(6px);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9A80E4; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span.alerta { color: #B23E63; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span.alerta::before { background: #E07A9C; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #D9CCFF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-meta span.alerta { color: #F4A3BC; }
+
+/* Relatórios / Configurações / Selos: as ações descem para baixo do texto,
+   alinhadas com o título, para não ficarem em cima da ilustração */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner:has(> .rel-header-acoes),
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner:has(> .pl-btn) { flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-acoes,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner > .pl-btn {
+  margin: 4px 0 0 76px !important; align-self: flex-start !important; flex-wrap: wrap; justify-content: flex-start; width: auto !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-select-wrap,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-export-btn {
+  background: rgba(255, 255, 255, 0.85) !important; border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 999px !important; box-shadow: 0 8px 22px rgba(124, 95, 203, 0.14) !important;
+  backdrop-filter: blur(8px);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-export-btn { background: var(--adm-roxo-grad) !important; color: #FFFFFF !important; border-color: transparent !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-export-btn i { color: inherit !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-select-wrap { background: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.14) !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner > .pl-btn { border-radius: 999px !important; }
+
+/* Moderação: o banner fica na coluna principal, então a ilustração ocupa menos */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner--moderacao { margin-bottom: 22px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner--moderacao .cab-texto { max-width: 50%; }
+
+/* =========================================================
+   2. ACABAMENTO MACIO — cartões, menu, filtros, tabelas
+   ========================================================= */
+
+/* cartões: sem borda dura, cantos bem redondos, sombra difusa */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-stat, .home-painel, .dash-panel, .stat-card, .usr-resumo-card, .forum-filtro-card,
+  .forum-post-card, .rel-stat-card, .rel-custos-form, .config-conta-card, .request-card, .mod-tabela-card) {
+  background: var(--adm-card) !important;
+  border: 1px solid var(--adm-borda) !important;
+  border-radius: var(--adm-raio-g) !important;
+  box-shadow: var(--adm-sombra) !important;
+  transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), box-shadow 0.35s ease, border-color 0.35s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-stat:not(.home-stat-estatico), .usr-resumo-card, .stat-card, .forum-filtro-card, .rel-stat-card, .forum-post-card):hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--adm-sombra-hover) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.usr-resumo-card.ativo, .forum-filtro-card.active) {
+  border-color: #CDBDF3 !important;
+  box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.14), var(--adm-sombra) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.usr-resumo-card.ativo, .forum-filtro-card.active) { border-color: rgba(167, 139, 250, 0.45) !important; }
+
+/* números grandes mais leves */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-stat-info strong, .usr-resumo-info strong, .stat-number) {
+  color: var(--adm-tinta) !important; font-weight: 800 !important; letter-spacing: -0.6px; font-variant-numeric: tabular-nums;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-stat-info span, .usr-resumo-info span, .stat-label) { color: var(--adm-texto) !important; font-weight: 700 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .home-stat-info small { color: var(--adm-texto-2) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .home-stat { padding: 24px !important; gap: 18px !important; }
+
+/* ícones dos cartões: quadradinhos arredondados em tons pastel */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-stat-icone, .usr-resumo-icone) { border-radius: 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .home-stat-icone { width: 58px !important; height: 58px !important; }
+
+/* títulos dos painéis */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.home-painel h3, .dash-panel h3) {
+  color: var(--adm-tinta) !important; font-weight: 800 !important; font-size: 1.12rem !important; letter-spacing: -0.2px;
+}
+
+/* menu lateral */
+body app-adm:not(#_a):not(#_b):not(#_c) .sidebar {
+  background: var(--adm-card) !important;
+  border: 1px solid var(--adm-borda) !important;
+  border-radius: var(--adm-raio-g) !important;
+  box-shadow: var(--adm-sombra) !important;
+  padding: 16px 14px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .sidebar-group-label {
+  color: var(--adm-texto-2) !important; font-weight: 800 !important; font-size: 0.74rem !important;
+  text-transform: none !important; letter-spacing: 0.2px !important; padding: 16px 14px 6px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn {
+  border-radius: 18px !important; color: var(--adm-texto) !important; font-weight: 700 !important;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn i { color: #8A70D6 !important; transition: color 0.3s ease !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn:hover:not(.active) { background: var(--adm-lilas) !important; color: var(--adm-tinta) !important; transform: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn.active {
+  background: var(--adm-roxo-grad) !important; color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(91, 61, 153, 0.24) !important; transform: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn.active i { color: #FFFFFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-badge { border-radius: 999px !important; background: #E8789D !important; color: #FFFFFF !important; font-weight: 800 !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn.active .menu-badge { background: #FFFFFF !important; color: var(--adm-roxo) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn-sair, body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn-sair i { color: #B8577A !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .menu-btn-sair:hover { background: #FDF0F4 !important; }
+
+/* busca e filtros: tudo em pílulas lilás */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.maes-toolbar, .forum-search-row) {
+  background: var(--adm-card) !important; border: 1px solid var(--adm-borda) !important;
+  border-radius: 26px !important; box-shadow: var(--adm-sombra) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .maes-toolbar + .filtros-extra,
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-search-row + .filtros-extra {
+  background: var(--adm-card) !important; border-color: var(--adm-borda) !important; border-radius: 0 0 26px 26px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.maes-toolbar, .forum-search-row):has(+ .filtros-extra) { border-radius: 26px 26px 0 0 !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-search-box {
+  border-radius: 999px !important; background: var(--adm-lilas) !important; border: 1px solid transparent !important;
+  transition: background 0.3s ease, box-shadow 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-search-box:focus-within { background: var(--adm-card) !important; box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.18) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-filtro-status { background: var(--adm-lilas) !important; border-radius: 999px !important; padding: 4px !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-filtro-status button { border-radius: 999px !important; font-weight: 700 !important; color: var(--adm-texto) !important; transition: all 0.3s ease !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-filtro-status button.active {
+  background: var(--adm-card) !important; color: var(--adm-roxo) !important;
+  box-shadow: 0 4px 14px rgba(91, 61, 153, 0.12) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .mae-filtro-status button.active { background: rgba(167, 139, 250, 0.22) !important; color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .filtros-extra .filtro-campo :is(input, select) { border-radius: 14px !important; background: var(--adm-lilas) !important; border-color: transparent !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .filtro-limpar { border-radius: 999px !important; }
+
+/* abas (Todos / Mães / Profissionais / Parceiros…) */
+body app-adm:not(#_a):not(#_b):not(#_c) .usr-abas { border-bottom: none !important; gap: 6px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .usr-abas button { border-radius: 999px !important; transition: all 0.3s ease !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .usr-abas button.ativo { background: var(--adm-roxo-grad) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px rgba(91, 61, 153, 0.22) !important; }
+
+/* tabelas: linhas arejadas, sem grade, hover lilás arredondado */
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel table { border-collapse: separate !important; border-spacing: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel th {
+  background: transparent !important; color: var(--adm-texto-2) !important;
+  font-size: 0.78rem !important; font-weight: 800 !important; text-transform: none !important; letter-spacing: 0.1px !important;
+  border-bottom: 1px solid var(--adm-borda) !important; padding: 14px 18px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel td { border-bottom: 1px solid var(--adm-borda) !important; padding: 16px 18px !important; color: var(--adm-texto) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel tbody tr:last-child td { border-bottom: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel tbody tr { transition: background 0.25s ease !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel tbody tr:hover td { background: var(--adm-lilas) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel tbody tr td:first-child { border-radius: 16px 0 0 16px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .dash-panel tbody tr td:last-child { border-radius: 0 16px 16px 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-avatar-mini { border-radius: 14px !important; }
+
+/* etiquetas de situação: pílulas pastel */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.status, .usr-tipo) { border-radius: 999px !important; font-weight: 800 !important; border: none !important; }
+
+/* botões pequenos das tabelas */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.link-btn, .mae-btn-suspender, .mae-pagina-btn) { border-radius: 999px !important; transition: all 0.3s ease !important; }
+
+/* "Precisa da sua atenção" */
+body app-adm:not(#_a):not(#_b):not(#_c) .atencao-item {
+  border: 1px solid transparent !important; background: var(--adm-card-suave) !important;
+  border-radius: 20px !important; padding: 14px 16px !important;
+  transition: background 0.3s ease, transform 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atencao-item:hover { background: var(--adm-lilas) !important; transform: translateX(3px) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atencao-total { background: #E8789D !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atencao-zerada .atencao-total { background: var(--adm-lilas-2) !important; color: var(--adm-texto-2) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .activity-icon { border-radius: 14px !important; }
+
+/* modais e gavetas */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-modal, .config-modal, .forum-modal, .mae-drawer) { border-radius: 32px !important; }
+
+/* banner gradiente da Home: igual, só com os cantos mais redondos */
+body app-adm:not(#_a):not(#_b):not(#_c) .home-hero { border-radius: 32px !important; }
+
+/* =========================================================
+   3. HOME — ATIVIDADE RECENTE (linha do tempo)
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-card { padding: 28px 30px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-topo { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 16px; margin-bottom: 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-sub { margin: 4px 0 0; color: var(--adm-texto-2); font-size: 0.9rem; font-weight: 600; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-ver {
+  display: inline-flex !important; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 10px 16px !important; border: none !important; border-radius: 999px !important;
+  background: var(--adm-lilas) !important; color: var(--adm-roxo) !important;
+  font: 800 0.86rem 'Nunito', sans-serif !important; cursor: pointer; transition: background 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-ver:hover { background: var(--adm-lilas-2) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-ver i { font-size: 0.75rem; color: inherit !important; transition: transform 0.3s ease; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-ver:hover i { transform: translateX(3px); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-ver { color: #DCD2FF !important; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-item {
+  position: relative; display: flex; align-items: center; gap: 16px;
+  padding: 12px 14px; border-radius: 20px;
+  transition: background 0.3s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-item:hover { background: var(--adm-card-suave); }
+/* fio pontilhado ligando os ícones, como uma linha do tempo */
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-item:not(:last-child)::after {
+  content: ""; position: absolute; left: 36px; top: 58px; bottom: -14px; width: 0;
+  border-left: 2px dashed #E2D8F8; pointer-events: none;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-item:not(:last-child)::after { border-left-color: rgba(167, 139, 250, 0.22); }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone {
+  position: relative; z-index: 1; flex-shrink: 0;
+  width: 46px !important; height: 46px !important; border-radius: 16px !important;
+  display: grid !important; place-items: center; font-size: 1rem;
+  box-shadow: 0 0 0 5px var(--adm-card) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-item:hover .atv-icone { box-shadow: 0 0 0 5px var(--adm-card-suave) !important; }
+/* cores pastel por tipo (mesmas classes que o .ts já usa) */
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-roxo    { background: #EFE8FD !important; color: #6A4FC0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-azul    { background: #E6F0FD !important; color: #3A72C8 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-verde   { background: #E4F6EE !important; color: #24865F !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-rosa    { background: #FDEAF1 !important; color: #C24C78 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-laranja { background: #FFF0E2 !important; color: #BF6A1F !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone { box-shadow: 0 0 0 5px var(--adm-card) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-roxo    { background: rgba(167, 139, 250, 0.16) !important; color: #CDBEFF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-azul    { background: rgba(96, 156, 230, 0.16) !important; color: #A9CBF5 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-verde   { background: rgba(63, 178, 127, 0.16) !important; color: #8EDDBF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-rosa    { background: rgba(230, 133, 166, 0.16) !important; color: #F4A3BC !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .atv-icone.icone-laranja { background: rgba(224, 138, 60, 0.16) !important; color: #F6C08A !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-icone i { color: inherit !important; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-texto strong { color: var(--adm-tinta); font-size: 0.95rem; font-weight: 800; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-texto span { color: var(--adm-texto-2); font-size: 0.88rem; font-weight: 600; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-quando {
+  flex-shrink: 0; padding: 5px 12px; border-radius: 999px;
+  background: var(--adm-lilas); color: var(--adm-texto-2);
+  font: 800 0.76rem 'Nunito', sans-serif; white-space: nowrap;
+}
+
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-vazio {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 26px 16px 18px; border-radius: 22px; background: var(--adm-card-suave);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-vazio-icone {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 18px;
+  background: var(--adm-lilas-2); color: #8A70D6; font-size: 1.2rem;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-vazio strong { color: var(--adm-tinta); font-weight: 800; }
+body app-adm:not(#_a):not(#_b):not(#_c) .atv-vazio span:not(.atv-vazio-icone) { color: var(--adm-texto-2); font-size: 0.88rem; font-weight: 600; max-width: 380px; }
+
+/* =========================================================
+   4. CELULAR E TABLET
+   ========================================================= */
+@media (max-width: 900px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner { flex-direction: column !important; align-items: flex-start !important; min-height: 0; padding: 26px 24px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-texto,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-info,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner--moderacao .cab-texto { max-width: 100%; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner-arte { width: 100%; opacity: 0.28; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-acoes,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner > .pl-btn { margin-left: 0 !important; }
+}
+@media (max-width: 600px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner { padding: 22px 18px !important; border-radius: 24px !important; gap: 14px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .page-title,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-titulo,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-info h2 { font-size: 1.4rem !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .cab-icone,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-icone,
+  body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .pl-header-icone { width: 46px !important; height: 46px !important; min-width: 46px !important; font-size: 1rem !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-card { padding: 22px 18px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-topo { flex-direction: column; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-item { align-items: flex-start; padding: 10px 6px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-item:not(:last-child)::after { left: 28px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-texto span { white-space: normal; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .atv-quando { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body app-adm:not(#_a):not(#_b):not(#_c) * { transition: none !important; }
+}
+
+/* =========================================================
+   5. MODO ESCURO — caixas internas que ficavam pretas
+   ========================================================= */
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.config-conta-item, .config-outros-adm, .rel-donut-block, .config-gerir-adm-box) {
+  background: var(--adm-card-suave) !important;
+  border: 1px solid var(--adm-borda) !important;
+  box-shadow: none !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .config-perfil-card {
+  background: var(--adm-card) !important; border: 1px solid var(--adm-borda) !important; box-shadow: var(--adm-sombra) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.config-conta-item, .config-outros-adm, .rel-donut-block, .config-gerir-adm-box, .config-perfil-card) { border-radius: var(--adm-raio-m) !important; }
+
+/* =========================================================
+   6. LISTAS GRANDES (modelo novo): tipos com contagem, uma
+      barra de filtros, lista agrupada e ficha ao lado.
+      Usado em Usuários; as classes lst-* servem para as outras abas.
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipos { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin: 0 0 14px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo {
+  display: inline-flex; align-items: center; gap: 12px; padding: 9px 20px 9px 9px;
+  border: 1px solid var(--adm-borda); border-radius: 999px; background: var(--adm-card);
+  box-shadow: var(--adm-sombra); color: var(--adm-texto); font: 700 0.95rem 'Nunito', sans-serif;
+  cursor: pointer; transition: all 0.3s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo:hover { border-color: #D6C8F5; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo-icone { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--adm-lilas); color: #7A5FD0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo-icone i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo strong { font-size: 1.15rem; font-weight: 800; color: var(--adm-tinta); font-variant-numeric: tabular-nums; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo[aria-pressed="true"] { background: var(--adm-roxo-grad); border-color: transparent; color: #FFFFFF; box-shadow: 0 10px 24px rgba(91, 61, 153, 0.24); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo[aria-pressed="true"] strong { color: #FFFFFF; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo[aria-pressed="true"] .lst-tipo-icone { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; padding: 10px;
+  border: 1px solid var(--adm-borda); border-radius: 999px; background: var(--adm-card); box-shadow: var(--adm-sombra);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-busca {
+  flex: 1 1 260px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; margin: 0;
+  border-radius: 999px; background: var(--adm-lilas); color: var(--adm-texto-2); transition: all 0.3s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-busca:focus-within { background: var(--adm-card); box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.18); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 600 1rem 'Nunito', sans-serif; color: var(--adm-tinta); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-select { position: relative; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-select select {
+  appearance: none; -webkit-appearance: none; height: 46px; padding: 0 42px 0 18px; border: 0; border-radius: 999px;
+  background: var(--adm-lilas); color: var(--adm-tinta); font: 700 0.92rem 'Nunito', sans-serif; cursor: pointer;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-select i { position: absolute; right: 17px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; color: var(--adm-texto-2) !important; pointer-events: none; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-select-leve select { height: 36px; background: transparent; font-size: 0.86rem; padding-right: 32px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-select-leve i { right: 10px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-limpar { height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--adm-roxo); font: 800 0.9rem 'Nunito', sans-serif; cursor: pointer; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-limpar { color: #CDBEFF; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-area { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; width: 100%; margin-top: 18px; align-items: start; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-lista { min-width: 0; padding: 10px; border: 1px solid var(--adm-borda); border-radius: 30px; background: var(--adm-card); box-shadow: var(--adm-sombra); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-lista-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; color: var(--adm-texto-2); font-weight: 700; font-size: 0.88rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grupo { padding: 14px 14px 6px; color: var(--adm-texto-2); font-size: 0.78rem; font-weight: 800; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha {
+  display: grid; grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  width: 100%; padding: 12px 14px; border: 0; border-radius: 20px; background: transparent;
+  text-align: left; font-family: 'Nunito', sans-serif; cursor: pointer; transition: background 0.25s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha > * { justify-self: stretch; text-align: left; min-width: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha > .lst-sit { justify-self: end; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha:hover { background: var(--adm-card-suave); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha[aria-current="true"] { background: var(--adm-lilas); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av { width: 44px; height: 44px; border-radius: 15px; object-fit: cover; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-iniciais { display: grid; place-items: center; background: linear-gradient(135deg, #C9B8F2, #9A80E4); color: #FFFFFF; font-weight: 800; font-size: 0.82rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-nome strong { display: block; color: var(--adm-tinta); font-weight: 800; font-size: 0.96rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-nome small { display: block; color: var(--adm-texto-2); font-weight: 600; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: var(--adm-texto-2); font-weight: 600; font-size: 0.85rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-info > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; background: var(--adm-lilas); color: var(--adm-roxo); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-mae { background: #FDEAF1; color: #B8456F; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-psicologo { background: #E6F0FD; color: #2F68BD; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-advogado { background: #EFE8FD; color: #6447B8; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-parceiro { background: #E4F6EE; color: #1F7A58; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-mae { background: rgba(230, 133, 166, 0.16); color: #F4A3BC; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-psicologo { background: rgba(96, 156, 230, 0.16); color: #A9CBF5; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-advogado { background: rgba(167, 139, 250, 0.16); color: #CDBEFF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-parceiro { background: rgba(63, 178, 127, 0.16); color: #8EDDBF; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; white-space: nowrap; color: var(--adm-texto-2); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-ativo { color: #2E9C74; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pendente { color: #C27A2C; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-recusado { color: #C27A2C; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-suspenso { color: #C24C78; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-ativo { color: #8EDDBF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.lst-sit-pendente, .lst-sit-recusado) { color: #F6C08A; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-suspenso { color: #F4A3BC; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula { padding: 3px 10px; border-radius: 999px; background: var(--adm-card-suave); }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-vazio { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 20px; text-align: center; color: var(--adm-texto-2); font-weight: 600; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-vazio i { font-size: 1.6rem; color: #B9A5EC !important; margin-bottom: 6px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-vazio strong { color: var(--adm-tinta); font-weight: 800; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-mais { display: flex; justify-content: center; padding: 10px 0 6px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-mais button { height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--adm-lilas); color: var(--adm-roxo); font: 800 0.9rem 'Nunito', sans-serif; cursor: pointer; transition: background 0.3s ease; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-mais button:hover { background: var(--adm-lilas-2); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-mais button { color: #DCD2FF; }
+
+/* ficha */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha {
+  position: sticky; top: 96px; overflow: hidden;
+  border: 1px solid var(--adm-borda); border-radius: 30px; background: var(--adm-card); box-shadow: var(--adm-sombra);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-fundo { display: none; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-fechar { display: none; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-topo { padding: 28px 24px 20px; text-align: center; background: linear-gradient(180deg, #F6F0FE 0%, var(--adm-card) 100%); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-topo { background: linear-gradient(180deg, #2B1663 0%, var(--adm-card) 100%); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-av { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 26px; object-fit: cover; font-size: 1.3rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-topo h3 { margin: 0; font: 700 1.2rem/1.25 'Poppins', 'Nunito', sans-serif; color: var(--adm-tinta); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-topo p { margin: 4px 0 12px; color: var(--adm-texto-2); font-weight: 600; font-size: 0.88rem; overflow-wrap: anywhere; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-dados { margin: 0; padding: 4px 24px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-dados div { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--adm-borda); font-size: 0.9rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-dados div:first-child { border-top: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-dados dt { color: var(--adm-texto-2); font-weight: 700; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-dados dd { margin: 0; color: var(--adm-tinta); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-acoes { display: flex; flex-direction: column; gap: 8px; padding: 16px 24px 24px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn {
+  display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; border: 0; border-radius: 999px;
+  font: 800 0.92rem 'Nunito', sans-serif; cursor: pointer; transition: all 0.3s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-principal { background: var(--adm-roxo-grad); color: #FFFFFF; box-shadow: 0 10px 22px rgba(91, 61, 153, 0.22); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-principal:hover { transform: translateY(-1px); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-suave { background: var(--adm-lilas); color: var(--adm-roxo); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-perigo { background: #FDF0F4; color: #B83D62; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-suave { color: #DCD2FF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-btn-perigo { background: rgba(210, 82, 122, 0.16); color: #F4A3BC; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-vazia { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 28px; text-align: center; color: var(--adm-texto-2); font-weight: 600; font-size: 0.9rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-vazia strong { color: var(--adm-tinta); font-weight: 800; font-size: 1rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-vazia-icone { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 20px; background: var(--adm-lilas); color: #8A70D6; font-size: 1.3rem; }
+
+@media (max-width: 1100px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-area { grid-template-columns: 1fr; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-vazia { display: none; }
+  /* no tablet/celular a ficha sobe de baixo da tela */
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha:not(.lst-ficha-vazia) {
+    position: fixed; z-index: 1001; left: 0; right: 0; bottom: 0; top: auto; max-height: 86vh; overflow-y: auto;
+    border-radius: 30px 30px 0 0; animation: lstSobe 0.35s ease both;
+  }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-fundo { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(46, 33, 74, 0.28); backdrop-filter: blur(6px); }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha-fechar {
+    display: grid; place-items: center; position: absolute; right: 16px; top: 16px; width: 40px; height: 40px;
+    border: 0; border-radius: 50%; background: var(--adm-card); color: var(--adm-roxo); cursor: pointer;
+  }
+}
+@keyframes lstSobe { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 640px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipos { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-tipo { flex: none; padding-right: 14px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-barra { border-radius: 26px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-select { flex: 1; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-select select { width: 100%; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha .lst-info { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { body app-adm:not(#_a):not(#_b):not(#_c) .lst-ficha { animation: none !important; } }
+
+/* lista sem ficha ao lado (Aprovações, Denúncias e Fórum abrem a análise completa na gaveta) */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-lista-cheia { width: 100%; margin-top: 18px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .usr-lista-wrap > .lst-lista-cheia { margin-top: 18px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-dica { font-weight: 600; font-size: 0.82rem; color: var(--adm-texto-2); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-doc { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-doc i { font-size: 0.8rem; color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-doc-ok { color: #2E9C74; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-doc-falta { color: #C27A2C; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-doc-ok { color: #8EDDBF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-doc-falta { color: #F6C08A; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-icone { display: grid; place-items: center; font-size: 1rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-icone i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-post { background: #EFE8FD; color: #6A4FC0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-artigo { background: #E6F0FD; color: #3A72C8; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-av-evento { background: #E4F6EE; color: #24865F; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-av-post { background: rgba(167, 139, 250, 0.16); color: #CDBEFF; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-av-artigo { background: rgba(96, 156, 230, 0.16); color: #A9CBF5; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-av-evento { background: rgba(63, 178, 127, 0.16); color: #8EDDBF; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-motivo { background: #FFF1E6; color: #A65B1C; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-tag-motivo { background: rgba(224, 138, 60, 0.16); color: #F6C08A; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-espera { color: #7A70A8; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-espera { color: #B8AEE0; }
+
+/* fórum: a linha mostra um trecho do post em até 2 linhas */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha-post { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha-post > .lst-sit { align-self: center; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha-post .lst-av { border-radius: 50%; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha-post .lst-nome small.lst-trecho {
+  margin: 3px 0 4px; color: var(--adm-texto); font-size: 0.9rem; line-height: 1.5;
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (max-width: 640px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-dica { display: none; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha-post > .lst-sit { display: none; }
+}
+
+/* =========================================================
+   7. LISTAS MAIS ORGANIZADAS: colunas fixas com título,
+      cada item num cartãozinho próprio e grupos bem marcados
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-lista { container-type: inline-size; padding: 14px; }
+
+/* colunas (iguais no cabeçalho e nas linhas) */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-usuarios { grid-template-columns: 44px minmax(0, 1.7fr) 130px minmax(0, 1.1fr) 150px 118px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-aprov    { grid-template-columns: 44px minmax(0, 1.7fr) 130px minmax(0, 1fr) 120px 118px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-den      { grid-template-columns: 44px minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1fr) 130px 118px; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-cab {
+  display: grid; align-items: center; gap: 16px;
+  padding: 4px 18px 10px; margin: 0 0 2px;
+  color: var(--adm-texto-2); font-size: 0.76rem; font-weight: 800;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-cab .lst-col-sit,
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha .lst-col-sit { justify-self: end; text-align: right; }
+
+/* grupo: rótulo com uma linha suave até o fim */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grupo { display: flex; align-items: center; gap: 12px; padding: 18px 6px 10px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grupo span {
+  flex-shrink: 0; padding: 4px 12px; border-radius: 999px;
+  background: var(--adm-lilas); color: var(--adm-roxo); font-size: 0.76rem; font-weight: 800;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-grupo span { color: #DCD2FF; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-grupo::after { content: ""; flex: 1; height: 1px; background: var(--adm-borda); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-cab + .lst-grupo { padding-top: 6px; }
+
+/* cada item é um cartão próprio, com espaço entre eles */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha {
+  gap: 16px; padding: 14px 18px; margin: 0 0 8px;
+  border: 1px solid var(--adm-borda); border-radius: 20px;
+  background: var(--adm-card-suave);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha:last-child { margin-bottom: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha:hover {
+  background: var(--adm-card); border-color: #DCCFF7;
+  box-shadow: 0 8px 22px rgba(91, 61, 153, 0.08); transform: translateY(-1px);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-linha[aria-current="true"] {
+  background: var(--adm-card); border-color: #B9A5EC;
+  box-shadow: 0 0 0 3px rgba(154, 128, 228, 0.16);
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-linha:hover,
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-linha[aria-current="true"] { background: rgba(167, 139, 250, 0.08); border-color: rgba(167, 139, 250, 0.35); }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-texto {
+  color: var(--adm-texto); font-size: 0.88rem; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-col-tipo .lst-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula { padding: 5px 12px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-ativo { background: #E4F6EE; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-pendente,
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-recusado { background: #FFF1E2; }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-suspenso { background: #FDEAF1; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-ativo { background: rgba(63, 178, 127, 0.14); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.lst-sit-pilula.lst-sit-pendente, .lst-sit-pilula.lst-sit-recusado) { background: rgba(224, 138, 60, 0.14); }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .lst-sit-pilula.lst-sit-suspenso { background: rgba(230, 133, 166, 0.14); }
+
+/* quando a lista fica mais estreita (ficha aberta, telas menores), some primeiro a data e depois o documento */
+@container (max-width: 860px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-usuarios { grid-template-columns: 44px minmax(0, 1.7fr) 120px minmax(0, 1fr) 112px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-aprov    { grid-template-columns: 44px minmax(0, 1.7fr) 120px minmax(0, 1fr) 112px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-grade-den      { grid-template-columns: 44px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 112px; }
+  body app-adm:not(#_a):not(#_b):not(#_c) :is(.lst-grade-usuarios, .lst-grade-aprov, .lst-grade-den) .lst-col-data { display: none; }
+}
+@container (max-width: 640px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) :is(.lst-grade-usuarios, .lst-grade-aprov, .lst-grade-den) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  body app-adm:not(#_a):not(#_b):not(#_c) :is(.lst-grade-usuarios, .lst-grade-aprov, .lst-grade-den) :is(.lst-col-tipo, .lst-col-doc) { display: none; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .lst-cab { display: none; }
+}
+
+/* a ficha só aparece quando alguém é escolhido; até lá a lista usa a largura toda */
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-area:not(.com-ficha) { grid-template-columns: minmax(0, 1fr); }
+body app-adm:not(#_a):not(#_b):not(#_c) .lst-area:not(.com-ficha) .lst-ficha-vazia { display: none; }
+
+/* =========================================================
+   8. PERFIL DE USUÁRIO (mãe, profissional, parceiro)
+      no mesmo visual da página de perfil da mãe
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil {
+  width: min(980px, 94vw) !important; max-height: 92vh !important;
+  background: linear-gradient(180deg, #F8F4FF 0%, #F4EFFD 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important; border-radius: 34px !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil { background: linear-gradient(180deg, #1B1630 0%, #17132A 100%) !important; border-color: rgba(255, 255, 255, 0.06) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-topo {
+  background: transparent !important; border-bottom: none !important; padding: 22px 30px 4px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-topo-titulo { color: var(--adm-texto-2) !important; font: 800 0.9rem 'Nunito', sans-serif !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-corpo { padding: 12px 30px 30px !important; display: flex; flex-direction: column; gap: 22px; }
+
+/* cartão principal: avatar redondo grande + nome + local + etiquetas + botões embaixo */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-hero {
+  display: grid !important; grid-template-columns: 130px minmax(0, 1fr); grid-template-areas: "av info" "av acoes";
+  align-items: center; column-gap: 36px; row-gap: 14px;
+  padding: 36px 40px !important; margin: 0 !important;
+  background: var(--adm-card) !important; border: 1px solid var(--adm-borda) !important; border-radius: 32px !important;
+  box-shadow: 0 15px 35px rgba(124, 105, 169, 0.08) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-avatar-wrap { grid-area: av; width: 130px; height: 130px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-avatar {
+  display: grid; place-items: center; width: 130px !important; height: 130px !important; border-radius: 50% !important;
+  object-fit: cover; background: #F3ECFF !important; border: 4px solid #E9E0FF !important; box-shadow: none !important;
+  color: #52427D !important; font-size: 2.3rem !important; font-weight: 800 !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-avatar { background: #2B2350 !important; border-color: rgba(185, 172, 240, 0.4) !important; color: #E3DAFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-hero-info { grid-area: info; min-width: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selo { border-radius: 999px !important; padding: 5px 12px !important; font-size: 0.78rem !important; font-weight: 800 !important; border: none !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-nome {
+  margin: 0 0 6px !important; font: 700 2.1rem/1.15 'Poppins', 'Nunito', sans-serif !important; color: #3F2479 !important; letter-spacing: -0.3px;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-nome { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-papel {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 14px !important;
+  color: var(--adm-texto) !important; font-size: 1.02rem !important; font-weight: 600 !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-papel i { color: #7C69A9 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px !important; border-radius: 999px !important;
+  background: #EFE8FD !important; color: #52427D !important; border: none !important;
+  font-size: 0.8rem !important; font-weight: 700 !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-tag i { color: inherit !important; font-size: 0.78rem; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-tag { background: rgba(167, 139, 250, 0.16) !important; color: #DCD2FF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-rep { margin-top: 12px; }
+
+/* botões embaixo do nome, como "Editar perfil" / "Favoritos" no perfil da mãe */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-hero-acoes {
+  grid-area: acoes; display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 12px !important;
+  justify-content: flex-start !important; align-self: start !important; margin: 0 !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px !important; border-radius: 999px !important;
+  font: 700 0.95rem 'Nunito', sans-serif !important; box-shadow: none !important; cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn:hover { transform: translateY(-2px); }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-advertir { background: transparent !important; color: #9A5A12 !important; border: 2px solid #F1D9B5 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-advertir:hover { background: #FFF6EA !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-suspender { background: transparent !important; color: #B83D62 !important; border: 2px solid #F3CBD8 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-suspender:hover { background: #FDF0F4 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-reativar { background: #7C69A9 !important; color: #FFFFFF !important; border: none !important; box-shadow: 0 8px 20px rgba(124, 105, 169, 0.25) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-advertir { color: #F6C08A !important; border-color: rgba(246, 192, 138, 0.35) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-suspender { color: #F4A3BC !important; border-color: rgba(244, 163, 188, 0.35) !important; }
+
+/* caixas de conteúdo */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-grid { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important; gap: 22px !important; margin: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box {
+  margin: 0 !important; padding: 28px 30px !important;
+  background: var(--adm-card) !important; border: 1px solid var(--adm-borda) !important; border-radius: 28px !important;
+  box-shadow: 0 10px 30px rgba(124, 105, 169, 0.05) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 18px !important;
+  font: 700 1.2rem 'Poppins', 'Nunito', sans-serif !important; color: #3F2479 !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box h3 { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box-perigo { background: #FFF5F8 !important; border-color: #F6D5E0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box-perigo h3 { color: #B83D62 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-box-perigo { background: rgba(210, 82, 122, 0.1) !important; border-color: rgba(210, 82, 122, 0.25) !important; }
+
+/* informações em cartõezinhos com ícone (igual "Informações pessoais" do perfil da mãe) */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info {
+  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 16px;
+  border-radius: 18px; background: var(--adm-card-suave); border: 1px solid var(--adm-borda);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info > div { min-width: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info-icone {
+  display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 14px;
+  background: #EFE8FD; color: #6A55A8; font-size: 1rem;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info-icone i { color: inherit !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-info-icone { background: rgba(167, 139, 250, 0.16); color: #CDBEFF; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info small { display: block; color: var(--adm-texto-2); font-size: 0.78rem; font-weight: 700; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-info strong { display: block; color: var(--adm-tinta); font-size: 0.95rem; font-weight: 800; overflow-wrap: anywhere; }
+
+/* números da plataforma */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metricas { display: flex !important; flex-direction: column; gap: 10px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metrica {
+  display: flex !important; flex-direction: row-reverse !important; justify-content: space-between !important; align-items: center !important;
+  padding: 16px 18px !important; border-radius: 18px !important; background: var(--adm-card-suave) !important; border: 1px solid var(--adm-borda) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metrica strong { font: 700 1.5rem 'Poppins', 'Nunito', sans-serif !important; color: #3F2479 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metrica strong { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metrica span { color: var(--adm-texto) !important; font-weight: 700 !important; font-size: 0.88rem !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-metrica-alerta { background: #FFF6EA !important; border-color: #F6E1C2 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-vazio { padding: 16px 18px !important; border-radius: 18px !important; background: var(--adm-card-suave) !important; color: var(--adm-texto-2) !important; font-weight: 600; margin: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-lista li { border-radius: 16px; }
+
+@media (max-width: 760px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-corpo { padding: 10px 16px 20px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-hero { grid-template-columns: 1fr; grid-template-areas: "av" "info" "acoes"; justify-items: center; text-align: center; padding: 28px 22px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-papel, body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-tags, body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selos, body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-hero-acoes { justify-content: center !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-nome { font-size: 1.6rem !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-grid, body app-adm:not(#_a):not(#_b):not(#_c) .ap-info-grid { grid-template-columns: 1fr !important; }
+}
+
+/* =========================================================
+   9. MODAIS — acabamento único: cabeçalho com ícone, campos
+      macios, botões em pílula e cor certa para cada ação
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-modal, .config-modal, .forum-modal) {
+  padding: 32px !important; border-radius: 32px !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF8FF 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 30px 80px rgba(46, 33, 74, 0.2) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-modal, .config-modal, .forum-modal) { background: linear-gradient(180deg, #221C38 0%, #1C172F 100%) !important; border-color: rgba(255, 255, 255, 0.07) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-overlay, .config-modal-overlay, .forum-modal-fundo, .mae-drawer-fundo) { background: rgba(46, 33, 74, 0.32) !important; }
+
+/* cabeçalho */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-cabecalho { gap: 16px !important; padding-bottom: 20px !important; margin-bottom: 22px !important; border-bottom: 1px solid var(--adm-borda) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-icone, .config-modal-icone) { width: 52px !important; height: 52px !important; min-width: 52px !important; border-radius: 18px !important; font-size: 1.2rem !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mod-ver-icone { background: #EFE8FD !important; color: #6A55A8 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-cabecalho-texto h3, .config-modal-header h3) {
+  font: 700 1.2rem/1.3 'Poppins', 'Nunito', sans-serif !important; color: #2E2550 !important; margin: 0 0 4px !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-cabecalho-texto h3, .config-modal-header h3) { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-cabecalho-texto p, .config-modal-header p) { color: var(--adm-texto-2) !important; font-size: 0.9rem !important; line-height: 1.5 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-fechar-btn, .config-modal-fechar-btn, .mae-fechar-btn, .ap-fechar) { width: 40px !important; height: 40px !important; min-width: 40px !important; }
+
+/* cartão de quem está sendo moderado */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-mae-card { padding: 16px 18px !important; border-radius: 20px !important; background: var(--adm-lilas) !important; }
+
+/* campos */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-campo, .cfg-campo) label,
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-modal label { color: var(--adm-tinta) !important; font-weight: 800 !important; font-size: 0.86rem !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-modal, .config-modal, .mae-drawer) :is(select, textarea, input[type="text"], input[type="email"], input[type="tel"], input[type="number"]) {
+  border-radius: 16px !important; border: 1.5px solid transparent !important; background: var(--adm-lilas) !important;
+  color: var(--adm-tinta) !important; font-family: 'Nunito', sans-serif !important; font-size: 0.95rem !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-modal, .config-modal, .mae-drawer) :is(select, textarea, input):focus {
+  outline: none !important; background: var(--adm-card) !important; border-color: #C9B8F2 !important; box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.16) !important;
+}
+
+/* caixas de aviso */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-alerta-box { border-radius: 20px !important; border: 1px solid #F4E2BF !important; background: #FFF8EC !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .suspender-alerta-box { background: rgba(224, 138, 60, 0.1) !important; border-color: rgba(224, 138, 60, 0.25) !important; }
+
+/* botões: cancelar suave, confirmar com a cor da ação */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-acoes { gap: 12px !important; margin-top: 22px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.suspender-btn-cancelar, .suspender-btn-confirmar) {
+  min-height: 50px !important; border-radius: 999px !important; font: 800 0.95rem 'Nunito', sans-serif !important; border: none !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-cancelar { background: var(--adm-lilas) !important; color: var(--adm-roxo) !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-cancelar:hover { background: var(--adm-lilas-2) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-cancelar { color: #DCD2FF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-confirmar { background: var(--adm-roxo-grad) !important; color: #FFFFFF !important; box-shadow: 0 10px 24px rgba(91, 61, 153, 0.24) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-confirmar:hover:not(:disabled) { transform: translateY(-1px); }
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-confirmar i { color: inherit !important; }
+/* ação de risco (suspender, deletar, remover): rosa */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-modal:has(.suspender-icone:not(.suspender-icone-alerta):not(.suspender-icone-sucesso):not(.mod-ver-icone)) .suspender-btn-confirmar,
+body app-adm:not(#_a):not(#_b):not(#_c) .mod-ver-btn-deletar {
+  background: linear-gradient(135deg, #E27C9E 0%, #B83D62 100%) !important; box-shadow: 0 10px 24px rgba(184, 61, 98, 0.24) !important;
+}
+/* advertência: âmbar */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-modal:has(.suspender-icone-alerta) .suspender-btn-confirmar {
+  background: linear-gradient(135deg, #F2B866 0%, #C9822F 100%) !important; box-shadow: 0 10px 24px rgba(201, 130, 47, 0.24) !important;
+}
+/* reativar / restaurar: verde */
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-modal:has(.suspender-icone-sucesso) .suspender-btn-confirmar,
+body app-adm:not(#_a):not(#_b):not(#_c) .suspender-btn-sucesso {
+  background: linear-gradient(135deg, #5CC49B 0%, #2E9C74 100%) !important; box-shadow: 0 10px 24px rgba(46, 156, 116, 0.22) !important;
+}
+
+/* visualizar conteúdo (moderação) */
+body app-adm:not(#_a):not(#_b):not(#_c) .mod-ver-texto { border-radius: 20px !important; background: var(--adm-card-suave) !important; border: 1px solid var(--adm-borda) !important; padding: 18px 20px !important; line-height: 1.65 !important; color: var(--adm-texto) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mod-status { border-radius: 999px !important; padding: 5px 12px !important; font-weight: 800 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mod-ver-link { border-radius: 999px !important; padding: 8px 14px !important; background: var(--adm-lilas) !important; color: var(--adm-roxo) !important; font-weight: 800 !important; }
+
+/* post do fórum */
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-modal-titulo { font: 700 1.25rem/1.3 'Poppins', 'Nunito', sans-serif !important; color: #2E2550 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .forum-modal-titulo { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-modal-conteudo { padding: 16px 18px; border-radius: 18px; background: var(--adm-card-suave); line-height: 1.65; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.badge-aguardando, .badge-respondido) { text-transform: none !important; letter-spacing: 0 !important; border-radius: 999px !important; box-shadow: none !important; padding: 6px 12px !important; font-weight: 800 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-resposta { border-radius: 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-modal-acoes { gap: 12px !important; padding-top: 18px !important; border-top: 1px solid var(--adm-borda); margin-top: 8px; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.forum-btn-advertir, .forum-btn-remover) {
+  min-height: 46px; padding: 0 22px !important; border-radius: 999px !important; font: 800 0.92rem 'Nunito', sans-serif !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-btn-advertir { background: transparent !important; color: #9A5A12 !important; border: 2px solid #F1D9B5 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-btn-remover { background: linear-gradient(135deg, #E27C9E 0%, #B83D62 100%) !important; color: #FFFFFF !important; border: none !important; }
+
+/* gavetas: análise do profissional e detalhes da denúncia */
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-drawer:not(.ap-perfil) { border-radius: 32px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.mae-perfil-header, .mae-drawer-topo) { background: transparent !important; border-bottom: 1px solid var(--adm-borda) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.mae-perfil-header h3, .mae-drawer-titulo) { font: 700 1.2rem 'Poppins', 'Nunito', sans-serif !important; color: #2E2550 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.mae-perfil-header h3, .mae-drawer-titulo) { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-perfil-topo { border-radius: 26px !important; background: linear-gradient(135deg, #F6F0FE 0%, #FBF9FF 100%) !important; border: 1px solid var(--adm-borda) !important; box-shadow: none !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .mae-perfil-topo { background: rgba(167, 139, 250, 0.08) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-perfil-topo-info strong { font: 700 1.25rem 'Poppins', 'Nunito', sans-serif !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-campo-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 0.78rem !important; font-weight: 700 !important; color: var(--adm-texto-2) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-campo-valor { font-weight: 800 !important; color: var(--adm-tinta) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.mae-perfil-grid, .prof-checklist, .mae-drawer-secao) { border-radius: 22px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-perfil-secao h4 { font: 700 1rem 'Poppins', 'Nunito', sans-serif !important; color: #3F2479 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .mae-perfil-secao h4 { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.approve-btn, .deny-btn, .prof-salvar-obs-btn, .mae-drawer-btn-ok, .mae-drawer-rodape button) {
+  min-height: 48px; border-radius: 999px !important; font: 800 0.95rem 'Nunito', sans-serif !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .approve-btn { background: linear-gradient(135deg, #5CC49B 0%, #2E9C74 100%) !important; color: #FFFFFF !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .deny-btn { background: transparent !important; color: #B83D62 !important; border: 2px solid #F3CBD8 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-drawer-rodape { border-top: 1px solid var(--adm-borda) !important; background: var(--adm-card) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-drawer-tags .status,
+body app-adm:not(#_a):not(#_b):not(#_c) .mae-drawer-tags .usr-tipo { padding: 5px 12px !important; }
+
+/* "Meu perfil" (Configurações) */
+body app-adm:not(#_a):not(#_b):not(#_c) .config-perfil-linha { border-color: var(--adm-borda) !important; padding: 12px 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-perfil-linha-label { color: var(--adm-texto-2) !important; font-weight: 700 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-perfil-linha-valor { color: var(--adm-tinta) !important; font-weight: 800 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.config-permissao-chip, .config-nivel-badge) { border-radius: 999px !important; background: #EFE8FD !important; color: #52427D !important; border: none !important; font-weight: 700 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) :is(.config-permissao-chip, .config-nivel-badge) { background: rgba(167, 139, 250, 0.16) !important; color: #DCD2FF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.config-pill-btn, .config-sair-btn, .config-deletar-btn) {
+  min-height: 44px; padding: 0 20px !important; border-radius: 999px !important; font: 800 0.9rem 'Nunito', sans-serif !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .config-pill-btn { background: var(--adm-lilas) !important; color: var(--adm-roxo) !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-sair-btn { background: transparent !important; color: #9A5A12 !important; border: 2px solid #F1D9B5 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-deletar-btn { background: transparent !important; color: #B83D62 !important; border: 2px solid #F3CBD8 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.config-pill-btn, .config-sair-btn, .config-deletar-btn) i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-perfil-rodape { gap: 10px !important; padding-top: 16px !important; border-top: 1px solid var(--adm-borda); }
+body app-adm:not(#_a):not(#_b):not(#_c) .prof-decisao-acoes { gap: 12px !important; margin: 18px 0 24px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .forum-modal-conteudo { width: 100%; max-width: none !important; box-sizing: border-box; }
+
+/* =========================================================
+   10. ANÁLISE DO CADASTRO (mesmo visual do perfil)
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-topo { position: sticky; top: 0; z-index: 5; background: #F8F4FF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-topo { background: #1B1630 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-aprovar { background: linear-gradient(135deg, #5CC49B 0%, #2E9C74 100%) !important; color: #FFFFFF !important; border: none !important; box-shadow: 0 8px 20px rgba(46, 156, 116, 0.22) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-suave { background: var(--adm-lilas) !important; color: var(--adm-roxo) !important; border: none !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-btn-suave { color: #DCD2FF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selo-ok { background: #E4F6EE !important; color: #1F7A58 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selo-alerta { background: #FFF1E2 !important; color: #A65B1C !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-perfil .ap-selo i { color: inherit !important; }
+
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs li {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: 16px; background: var(--adm-card-suave); border: 1px solid var(--adm-borda);
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs-icone { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 10px; background: #FDEAF1; color: #C24C78; font-size: 0.8rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs li.ok .ap-docs-icone { background: #E4F6EE; color: #2E9C74; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs-icone i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs-nome { flex: 1; min-width: 0; color: var(--adm-tinta); font-weight: 700; font-size: 0.88rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs small { color: #C24C78; font-weight: 800; font-size: 0.76rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-docs li.ok small { color: #2E9C74; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-textarea {
+  width: 100%; box-sizing: border-box; min-height: 96px; padding: 14px 16px; resize: vertical;
+  border-radius: 18px !important; border: 1.5px solid transparent !important; background: var(--adm-lilas) !important;
+  color: var(--adm-tinta) !important; font: 600 0.95rem/1.5 'Nunito', sans-serif !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-textarea:focus { outline: none; background: var(--adm-card) !important; border-color: #C9B8F2 !important; box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.16); }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-box-acoes { display: flex; justify-content: flex-end; margin-top: 12px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .ap-analise .ap-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important; }
+@media (max-width: 760px) { body app-adm:not(#_a):not(#_b):not(#_c) .ap-analise .ap-grid { grid-template-columns: 1fr !important; } }
+
+/* =========================================================
+   11. PÁGINAS INTERNAS — Planos, Divulgação, Selos,
+       Configurações e Relatórios no mesmo visual macio
+   ========================================================= */
+
+/* abas principais (Planos/Assinantes, Catálogo/Contratações, Visão geral/Destaque…) */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-abas, .config-tabs) {
+  display: flex !important; flex-wrap: wrap; gap: 10px !important; width: 100% !important;
+  margin: 6px 0 22px !important; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-aba, .config-tab) {
+  display: inline-flex !important; align-items: center; gap: 9px; min-height: 46px; padding: 0 20px !important;
+  border: 1px solid var(--adm-borda) !important; border-radius: 999px !important; background: var(--adm-card) !important;
+  color: var(--adm-texto) !important; font: 700 0.95rem 'Nunito', sans-serif !important; box-shadow: var(--adm-sombra) !important;
+  cursor: pointer; transition: all 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-aba, .config-tab) i { color: #8A70D6 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-aba, .config-tab):hover { border-color: #D6C8F5 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-aba.ativa, .config-tab.active, .config-tab.ativa, .config-tab[aria-selected="true"]) {
+  background: var(--adm-roxo-grad) !important; border-color: transparent !important; color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(91, 61, 153, 0.24) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-aba.ativa, .config-tab.active, .config-tab.ativa, .config-tab[aria-selected="true"]) i { color: #FFFFFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-aba-contador { border-radius: 999px !important; background: #EFE8FD !important; color: var(--adm-roxo) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-aba.ativa .pl-aba-contador { background: rgba(255, 255, 255, 0.25) !important; color: #FFFFFF !important; }
+
+/* sub-abas (Psicólogos/Advogados/Parceiros, Anúncios/Pacotes/Cobranças): controle segmentado */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-opcoes {
+  display: inline-flex !important; flex-wrap: wrap; gap: 4px !important; width: auto !important; max-width: 100%;
+  padding: 5px !important; border-radius: 999px !important; background: var(--adm-lilas) !important; border: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-opcao {
+  flex: none !important; min-height: 40px; padding: 0 18px !important; border: none !important; border-radius: 999px !important;
+  background: transparent !important; color: var(--adm-texto) !important; box-shadow: none !important;
+  font: 700 0.9rem 'Nunito', sans-serif !important; transition: all 0.3s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-opcao.sel { background: var(--adm-card) !important; color: var(--adm-roxo) !important; box-shadow: 0 4px 14px rgba(91, 61, 153, 0.12) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-opcao.sel { background: rgba(167, 139, 250, 0.22) !important; color: #F2EDFF !important; }
+/* espaço para os ícones que "saem" do topo dos cartões de plano não baterem nas sub-abas */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-opcoes:has(+ .pl-grid) { margin-bottom: 64px !important; }
+
+/* busca e filtros */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; margin-bottom: 18px; border-radius: 999px; background: var(--adm-card); border: 1px solid var(--adm-borda); box-shadow: var(--adm-sombra); }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-busca { flex: 1 1 260px; border-radius: 999px !important; background: var(--adm-lilas) !important; border: none !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-busca input { background: transparent !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-filtros select { border-radius: 999px !important; background: var(--adm-lilas) !important; border: none !important; font-weight: 700 !important; color: var(--adm-tinta) !important; min-height: 44px; padding: 0 36px 0 16px !important; }
+
+/* chips de situação (Mérito) */
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px !important;
+  border-radius: 999px !important; border: 1px solid var(--adm-borda) !important; background: var(--adm-card) !important;
+  color: var(--adm-texto) !important; font: 700 0.88rem 'Nunito', sans-serif !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-chip span { padding: 1px 8px; border-radius: 999px; background: var(--adm-lilas); color: var(--adm-roxo); font-weight: 800; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-chip.sel { background: var(--adm-roxo-grad) !important; border-color: transparent !important; color: #FFFFFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-chip.sel span { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+
+/* tabelas (Divulgação, Selos, Assinantes, Administradores, Permissões) */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela-wrap, .config-admin-tabela-card) {
+  padding: 10px 12px !important; border-radius: 28px !important; background: var(--adm-card) !important;
+  border: 1px solid var(--adm-borda) !important; box-shadow: var(--adm-sombra) !important; overflow-x: auto;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela table, .config-permissoes-tabela table, table.config-admin-tabela, table.config-permissoes-tabela) { border-collapse: separate !important; border-spacing: 0 6px !important; width: 100%; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) thead tr { background: transparent !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) th {
+  background: transparent !important; border: none !important; padding: 10px 16px 4px !important;
+  color: var(--adm-texto-2) !important; font: 800 0.78rem 'Nunito', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) td {
+  padding: 14px 16px !important; background: var(--adm-card-suave) !important; color: var(--adm-texto) !important;
+  border: none !important; border-top: 1px solid var(--adm-borda) !important; border-bottom: 1px solid var(--adm-borda) !important;
+  transition: background 0.25s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) td:first-child { border-left: 1px solid var(--adm-borda) !important; border-radius: 18px 0 0 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) td:last-child { border-right: 1px solid var(--adm-borda) !important; border-radius: 0 18px 18px 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-tabela, .config-admin-tabela, .config-permissoes-tabela) tbody tr:hover td { background: var(--adm-card) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-avatar { border-radius: 14px !important; }
+
+/* botões pequenos ("Gerenciar", "Suspender") */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-btn, .config-convidar-btn) { border-radius: 999px !important; font-family: 'Nunito', sans-serif !important; font-weight: 800 !important; transition: all 0.3s ease !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-btn-secundario { background: var(--adm-card) !important; border: 1px solid #DCCFF7 !important; color: var(--adm-roxo) !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-btn-secundario:hover { background: var(--adm-lilas) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-btn-primario, body app-adm:not(#_a):not(#_b):not(#_c) .config-convidar-btn { background: var(--adm-roxo-grad) !important; color: #FFFFFF !important; border: none !important; box-shadow: 0 8px 20px rgba(91, 61, 153, 0.22) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-btn-perigo { background: transparent !important; color: #B83D62 !important; border: 1px solid #F3CBD8 !important; box-shadow: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-icone-btn { border-radius: 12px !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-btn-secundario { color: #DCD2FF !important; border-color: rgba(167, 139, 250, 0.3) !important; }
+
+/* cartões de seção (Selos – visão geral, cabeçalho de cada selo, cartão da tabela de administradores) */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.sl-selo-card, .sl-resumo) {
+  border-radius: 28px !important; background: var(--adm-card) !important; border: 1px solid var(--adm-borda) !important; box-shadow: var(--adm-sombra) !important; padding: 26px 28px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-selo-icone { border-radius: 16px !important; width: 46px !important; height: 46px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-selo-titulo h3 { font-family: 'Poppins', 'Nunito', sans-serif !important; font-weight: 700 !important; color: #3F2479 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .sl-selo-titulo h3 { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-bloco { gap: 18px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-bloco-topo { margin-bottom: 4px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-barra { border-radius: 999px !important; background: var(--adm-lilas) !important; height: 6px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .sl-barra span { border-radius: 999px !important; background: var(--adm-roxo-grad) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-status, .pl-situacao, .sl-situacao, .sl-origem, .dv-tag) { border-radius: 999px !important; padding: 4px 12px !important; font-weight: 800 !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-nota { border-radius: 18px !important; padding: 14px 16px !important; background: var(--adm-card-suave) !important; border: 1px solid var(--adm-borda) !important; }
+
+/* Configurações: barra das abas e cabeçalho da tabela */
+body app-adm:not(#_a):not(#_b):not(#_c) .config-admin-topbar { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-admin-tabela-header { padding: 14px 6px 10px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-admin-tabela-icone { width: 46px !important; height: 46px !important; border-radius: 16px !important; display: grid !important; place-items: center; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-admin-tabela-titulo { font-family: 'Poppins', 'Nunito', sans-serif !important; font-weight: 700 !important; color: #3F2479 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .config-admin-tabela-titulo { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-voltar-btn { border-radius: 999px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .config-permissao-check { border-radius: 10px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .cfg-perm-nome strong, body app-adm:not(#_a):not(#_b):not(#_c) .cfg-perm-nome { color: var(--adm-tinta) !important; }
+
+/* Relatórios: avisos do fim da página com cor por tipo */
+body app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-card { border-radius: 24px !important; padding: 18px 20px !important; border: 1px solid var(--adm-borda) !important; box-shadow: var(--adm-sombra) !important; background: var(--adm-card) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-alerta { background: #FFF8EC !important; border-color: #F4E2BF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-sucesso { background: #F0FAF5 !important; border-color: #CDEBDD !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-alerta { background: rgba(224, 138, 60, 0.1) !important; border-color: rgba(224, 138, 60, 0.25) !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-sucesso { background: rgba(63, 178, 127, 0.1) !important; border-color: rgba(63, 178, 127, 0.25) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .rel-insight-icone { width: 42px !important; height: 42px !important; border-radius: 14px !important; }
+
+/* =========================================================
+   12. PLANOS — cartões alinhados e rodapé arrumado
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-grid { gap: 56px 24px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; text-align: center !important;
+  padding: 58px 26px 24px !important; border-radius: 30px !important;
+}
+/* "Pago" e "Ativo" lado a lado, centralizados */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card-topo {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center !important; align-items: center !important;
+  gap: 8px !important; margin: 0 0 14px !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card :is(.pl-nivel, .pl-status) {
+  display: inline-flex !important; align-items: center; gap: 6px; margin: 0 !important;
+  padding: 5px 12px !important; border-radius: 999px !important; font-size: 0.78rem !important; font-weight: 800 !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-nivel { background: #EFE8FD !important; color: #5B3D99 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-nivel:not(.premium) { background: #E4F6EE !important; color: #1F7A58 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-status { background: #F1EEF8 !important; color: var(--adm-texto-2) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-status.on { background: #E4F6EE !important; color: #1F7A58 !important; }
+/* título, descrição e preço centralizados */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card > h3 {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 6px !important; text-align: center !important;
+  font: 700 1.25rem/1.3 'Poppins', 'Nunito', sans-serif !important; color: #2D1E4E !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-card > h3 { color: #F4F1FF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-estrela { font-size: 0.9rem; color: #E0A43A !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-descricao { min-height: 2.9em; margin: 0 0 6px !important; text-align: center !important; line-height: 1.45 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-preco {
+  display: flex !important; align-items: baseline; justify-content: center !important; gap: 6px;
+  margin: 8px 0 18px !important; padding: 0 0 18px !important; border-bottom: 1px dashed #DCCFF7 !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-preco strong { font-size: 2.2rem !important; line-height: 1 !important; }
+/* benefícios alinhados à esquerda, sempre */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-beneficios { flex: 1; margin: 0 0 18px !important; padding: 0 !important; text-align: left !important; display: flex; flex-direction: column; gap: 10px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-beneficios li { display: flex !important; align-items: flex-start; gap: 10px; margin: 0 !important; font-size: 0.92rem !important; line-height: 1.45 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-check { flex-shrink: 0; width: 22px !important; height: 22px !important; border-radius: 50% !important; display: grid !important; place-items: center; font-size: 0.65rem; margin-top: 1px; }
+/* rodapé: informação em cima, "Editar" + interruptor embaixo, numa linha */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card-rodape {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 12px !important;
+  margin-top: auto !important; padding-top: 16px !important; border-top: 1px solid var(--adm-borda) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-assinantes-info { display: flex !important; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem !important; color: var(--adm-texto-2) !important; text-align: center; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-assinantes-info i { color: #8A70D6 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card-acoes { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; width: 100%; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card-acoes .pl-btn { flex: 1; min-height: 42px; justify-content: center; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card-acoes .pl-switch { flex-shrink: 0; }
+
+/* =========================================================
+   13. MODAL DE PLANO / ITEM DE DIVULGAÇÃO (Novo, Editar)
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-overlay { background: rgba(46, 33, 74, 0.32) !important; backdrop-filter: blur(8px); }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal {
+  display: flex !important; flex-direction: column !important; width: min(620px, 94vw) !important; max-height: 90vh !important;
+  padding: 0 !important; overflow-y: auto !important; overflow-x: hidden;
+  border-radius: 32px !important; border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF8FF 100%) !important; box-shadow: 0 30px 80px rgba(46, 33, 74, 0.2) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-modal { background: linear-gradient(180deg, #221C38 0%, #1C172F 100%) !important; border-color: rgba(255, 255, 255, 0.07) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-pequeno { width: min(460px, 94vw) !important; }
+/* cabeçalho fica parado no topo enquanto o formulário rola */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho {
+  position: sticky; top: 0; z-index: 3; display: flex !important; align-items: center !important; gap: 16px !important;
+  margin: 0 !important; padding: 26px 76px 20px 30px !important;
+  background: #FFFFFF !important; border-bottom: 1px solid var(--adm-borda) !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho { background: #221C38 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho .pl-header-icone {
+  display: grid !important; place-items: center; flex-shrink: 0; width: 52px !important; height: 52px !important; border-radius: 18px !important;
+  background: var(--adm-roxo-grad) !important; color: #FFFFFF !important; box-shadow: 0 10px 22px rgba(91, 61, 153, 0.24) !important; font-size: 1.1rem !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho .pl-header-icone i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho h3 { margin: 0 0 4px !important; font: 700 1.25rem 'Poppins', 'Nunito', sans-serif !important; color: #2E2550 !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho h3 { color: #F2EDFF !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho p { margin: 0 !important; color: var(--adm-texto-2) !important; font-size: 0.9rem !important; line-height: 1.45; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-fechar {
+  position: absolute !important; top: 32px !important; right: 26px !important; z-index: 4;
+  display: grid !important; place-items: center; width: 40px !important; height: 40px !important; border-radius: 50% !important;
+  background: #F2ECFE !important; color: #5A3F94 !important; border: none !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-fechar i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal { position: relative; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-card.destaque .pl-nivel, body app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-nivel.premium { background: #FFFFFF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-card .pl-nivel.premium { background: rgba(255, 255, 255, 0.1) !important; color: #DCD2FF !important; }
+
+/* corpo do formulário */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-form { display: flex !important; flex-direction: column !important; gap: 20px !important; padding: 24px 30px 8px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-campo { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-campo label, .pl-label) { color: var(--adm-tinta) !important; font: 800 0.88rem 'Nunito', sans-serif !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-campo .opcional { color: var(--adm-texto-2); font-weight: 600; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal :is(input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea) {
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 16px !important;
+  border-radius: 16px !important; border: 1.5px solid transparent !important; background: var(--adm-lilas) !important;
+  color: var(--adm-tinta) !important; font: 600 0.95rem 'Nunito', sans-serif !important; box-shadow: none !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal textarea { padding: 12px 16px !important; min-height: 90px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal :is(input, select, textarea):focus {
+  outline: none !important; background: var(--adm-card) !important; border-color: #C9B8F2 !important; box-shadow: 0 0 0 4px rgba(154, 128, 228, 0.16) !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-linha { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px !important; }
+/* opções (público, tipo, nível) ocupam a largura toda dentro do modal */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal .pl-opcoes { display: flex !important; width: 100% !important; margin: 0 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal .pl-opcao { flex: 1 !important; justify-content: center; min-height: 42px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal .pl-opcao i { color: inherit !important; margin-right: 4px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal .pl-opcao:disabled { opacity: 0.45; }
+/* caixinhas de marcar viram dois cartões */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-checks { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; padding: 0 !important; border: none !important; background: transparent !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha {
+  display: flex !important; align-items: flex-start; gap: 12px; margin: 0 !important; padding: 14px 16px !important;
+  border-radius: 18px !important; background: var(--adm-card-suave) !important; border: 1.5px solid var(--adm-borda) !important; cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha:has(input:checked) { border-color: #C9B8F2 !important; background: #F6F1FF !important; }
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha:has(input:checked) { background: rgba(167, 139, 250, 0.12) !important; border-color: rgba(167, 139, 250, 0.4) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha input { width: 20px !important; height: 20px !important; min-height: 0 !important; margin: 2px 0 0 !important; accent-color: #6C4BBF; flex-shrink: 0; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha strong { display: block; color: var(--adm-tinta) !important; font-size: 0.92rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-check-linha small { display: block; margin-top: 2px; color: var(--adm-texto-2) !important; font-size: 0.8rem; line-height: 1.4; }
+/* benefícios */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-beneficios-editor { display: flex !important; flex-direction: column !important; gap: 8px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-beneficio-linha { display: flex !important; align-items: center; gap: 6px !important; padding: 4px 6px 4px 4px; border-radius: 18px; background: var(--adm-lilas); }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-beneficio-linha input { flex: 1; background: transparent !important; min-height: 42px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-beneficio-linha input:focus { background: var(--adm-card) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-icone-btn {
+  display: grid !important; place-items: center; flex-shrink: 0; width: 34px !important; height: 34px !important;
+  border-radius: 12px !important; border: none !important; background: var(--adm-card) !important; color: #7A5FD0 !important; box-shadow: none !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-icone-btn i { color: inherit !important; font-size: 0.78rem; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-icone-btn.perigo { color: #C24C78 !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-icone-btn:disabled { opacity: 0.35; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-add-beneficio {
+  align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px !important;
+  border-radius: 999px !important; border: 1.5px dashed #C9B8F2 !important; background: transparent !important;
+  color: var(--adm-roxo) !important; font: 800 0.88rem 'Nunito', sans-serif !important;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-add-beneficio i { color: inherit !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-sugestoes { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px !important; margin-top: 4px; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-sugestoes small { color: var(--adm-texto-2); font-weight: 800; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-sugestao {
+  padding: 6px 12px !important; border-radius: 999px !important; border: 1px solid var(--adm-borda) !important;
+  background: var(--adm-card) !important; color: var(--adm-texto) !important; font: 700 0.8rem 'Nunito', sans-serif !important; text-align: left;
+}
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-sugestao:hover { background: var(--adm-lilas) !important; color: var(--adm-roxo) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-erro-form { border-radius: 14px; }
+/* rodapé fica parado embaixo */
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes {
+  position: sticky; bottom: 0; z-index: 3; display: flex !important; justify-content: flex-end !important; gap: 12px !important;
+  margin: 12px 0 0 !important; padding: 18px 30px 24px !important;
+  background: linear-gradient(180deg, rgba(251, 248, 255, 0) 0%, #FBF8FF 30%) !important; border-top: none !important;
+}
+body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes { background: linear-gradient(180deg, rgba(28, 23, 47, 0) 0%, #1C172F 30%) !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes .pl-btn { min-height: 50px; padding: 0 26px !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes .pl-btn-secundario { background: var(--adm-lilas) !important; border: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-pequeno :is(.pl-form, > p, .pl-modal-corpo) { padding-left: 30px; padding-right: 30px; }
+@media (max-width: 560px) {
+  body app-adm:not(#_a):not(#_b):not(#_c) :is(.pl-linha, .pl-checks) { grid-template-columns: 1fr !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-cabecalho { padding: 22px 66px 16px 20px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-form { padding: 18px 20px 6px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes { padding: 14px 20px 20px !important; }
+  body app-adm:not(#_a):not(#_b):not(#_c) .pl-modal-acoes .pl-btn { flex: 1; }
+}
