@@ -1426,3 +1426,13 @@ body[data-theme="dark"] app-adm:not(#_a):not(#_b):not(#_c) .slv-lista i { backgr
 body app-adm:not(#_a):not(#_b):not(#_c) .slv-numeros { margin-top: auto; margin-bottom: 14px; padding-top: 16px; border-top: 1px dashed var(--adm-borda); }
 body app-adm:not(#_a):not(#_b):not(#_c) .slv-numeros div { flex-direction: row !important; align-items: baseline !important; gap: 8px; padding: 12px 14px !important; }
 body app-adm:not(#_a):not(#_b):not(#_c) .slv-btn { margin-bottom: 24px; }
+
+/* =========================================================
+   17. BANNERS SEM O ÍCONE REDONDO (todas as páginas, inclusive
+       os banners de Planos e Divulgação)
+   ========================================================= */
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.adm-banner .cab-icone, .adm-banner .rel-header-icone, .adm-banner .pl-header-icone, .pl-hero .pl-header-icone) { display: none !important; }
+body app-adm:not(#_a):not(#_b):not(#_c) :is(.adm-banner .rel-header-info, .adm-banner .pl-header-info, .pl-hero .pl-header-info) { gap: 0 !important; }
+/* as ações embaixo do texto não precisam mais do recuo do ícone */
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner .rel-header-acoes,
+body app-adm:not(#_a):not(#_b):not(#_c) .adm-banner > .pl-btn { margin-left: 0 !important; }
