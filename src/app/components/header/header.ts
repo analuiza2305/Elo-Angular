@@ -11,7 +11,6 @@ import { Idioma } from '../../core/i18n/translations';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { buscarNoSite, ResultadoBusca, ROTULO_TIPO, ICONE_TIPO } from '../../services/busca-geral';
 import { salvarPreferenciaLocal } from '../../services/preferencia-suporte';
-import { AssistenteIaComponent } from '../assistente-ia/assistente-ia';
 import { AcessibilidadeService } from '../../core/services/acessibilidade.service';
 import { ClicavelTecladoDirective } from '../../core/directives/clicavel-teclado.directive';
 
@@ -35,7 +34,7 @@ export interface Notificacao {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, TranslatePipe, AssistenteIaComponent, ClicavelTecladoDirective],
+  imports: [CommonModule, RouterLink, RouterLinkActive, TranslatePipe, ClicavelTecladoDirective],
   templateUrl: './header.html',
   styleUrls: ['./header.css']
 })
