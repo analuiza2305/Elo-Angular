@@ -345,7 +345,7 @@ body[data-theme="dark"] .lp-btn--light:hover { color: #2c2450; }
 /* =========================================
    QUEM CAMINHA COM A GENTE
 ========================================= */
-.lp-partner-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--lp-gap); }
+.lp-partner-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--lp-gap); }
 .lp-partner-card {
     display: flex; flex-direction: column; gap: 10px;
     background: var(--lp-card-soft);
@@ -493,7 +493,7 @@ body[data-theme="dark"] .lp-btn--light:hover { color: #2c2450; }
    (o styles.css força toda imagem com width: 100% !important no mobile)
 ========================================= */
 @media (max-width: 768px) {
-    .partners-grid { gap: 28px !important; flex-wrap: nowrap; }
+    .partners-grid { gap: 28px !important; flex-wrap: wrap; }
     .partner-logo img {
         width: auto !important;
         max-width: 120px !important;
